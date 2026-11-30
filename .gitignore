@@ -11,3 +11,5 @@ logs/
 # ambiente local do Ultron (skills instaladas e insumos do desafio)
 .claude/
 .tmp/
+.claude/skills/ultron*
+.claude/settings.local.json
