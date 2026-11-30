@@ -15,6 +15,8 @@ O consolidado é aritmética com consequência: um sinal trocado faz o comercian
 | `O_saldo_de_abertura_e_o_acumulado_menos_o_movimento_do_dia` | a relação entre os três saldos |
 | `Dia_sem_movimento_tem_saldo_do_dia_zero...` | um dia vazio carrega o acumulado de abertura |
 | `TentativasDeConsumoTests` | AC7: quatro tentativas (1 s, 2 s, 4 s) e, persistindo a falha, o desvio para a DLT; parada do host não desvia |
+| `LagDoConsumidorTests` | o lag parte do low watermark quando não há offset commitado (`Offset.Unset`), sem inflar o alerta |
+| `MetricasDoConsolidadoTests` | o contador da DLT existe em zero desde a subida, para o primeiro desvio alertar |
 
 ## Convenção
 
