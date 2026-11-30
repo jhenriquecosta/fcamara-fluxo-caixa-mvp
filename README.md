@@ -8,7 +8,7 @@
 
 Na operação diária de varejo, o livro-caixa do comerciante sofre duas pressões operacionais de natureza oposta: **a escrituração de entradas e saídas na ponta comercial não pode parar sob nenhuma hipótese**, enquanto **a consulta ao relatório consolidado do dia concentra picos de leitura** em janelas de conferência e fechamento (**50 requisições/s com tolerância máxima de 5% de perda**). Acoplar esses dois fluxos num mesmo serviço síncrono faria picos de leitura ou falhas no relatório interromperem o registro de vendas e pagamentos.
 
-Esta solução resolve essa tensão segregando o domínio central de **Tesouraria e Fluxo de Caixa Diário (`CAP-3`)** em dois contextos independentes conectados por eventos assíncronos:
+Esta solução resolve essa tensão segregando o domínio central de **Tesouraria e Fluxo de Caixa Diário (`CAP-3`)** em **dois serviços autônomos** — processo, banco e worker próprios — conectados por eventos assíncronos ([ADR-0014](docs/arquitetura/adr/0014-dois-servicos-autonomos-e-right-sizing.md)):
 
 1. **Serviço de Lançamentos (Escrita Crítica / Ledger Imutável):** registra créditos e débitos com idempotência estrita (`Idempotency-Key`), retifica erros operacionais exclusivamente por **contra-lançamento de estorno** (preservando 100% da trilha auditável) e grava o evento em *Transactional Outbox* na mesma transação SQL.
 2. **Serviço de Consolidado Diário (Projeção Materializada O(1)):** consome eventos do Kafka de forma idempotente (com *retry* e desvio para *Dead Letter Topic*) e mantém a posição diária pré-calculada (`saldoAnterior`, `saldoDia`, `saldoAcumulado`), respondendo consultas sem jamais acionar o serviço de escrita.
@@ -19,7 +19,7 @@ Esta solução resolve essa tensão segregando o domínio central de **Tesourari
 | **Vazão e perda sob pico (RNF-2)** | 50 req/s com perda ≤ 5% | **100% de sucesso (0% de perda)** e **p95 = 2,49 ms** em ensaio k6 (`3.000` requisições) |
 | **Integridade financeira** | Zero duplicidade e trilha auditável | Dupla barreira de idempotência (HTTP + consumidor) e estorno por contra-lançamento |
 | **Custo estimado na AWS (`us-east-1`)** | Ordem de grandeza + alavancas FinOps | **≈ US$ 890/mês** com Amazon MSK · **≈ US$ 434/mês** na alternativa pragmática com SQS FIFO |
-| **Verificação automatizada** | Testes cobrindo fluxos críticos | **154 testes aprovados** (Domínio, Integração com PostgreSQL/Kafka reais, E2E e ArchTests) |
+| **Verificação automatizada** | Testes cobrindo fluxos críticos | **101 testes aprovados** (Domínio, Integração com PostgreSQL/Kafka reais, E2E e ArchTests de fronteira) |
 
 ---
 
@@ -34,7 +34,7 @@ Toda a documentação estratégica, tática e operacional está organizada fora 
 | **1. Domínios funcionais e capacidades de negócio (L1/L2)** | [`docs/negocio/README.md`](docs/negocio/README.md) | Mapa L1/L2 agnóstico à tecnologia (`CAP-1` a `CAP-4`), cadeia de valor (`VS-1`), linguagem ubíqua e matriz de realização arquitetural |
 | **2. Refinamento de requisitos funcionais e não funcionais** | [`docs/requisitos/requisitos.md`](docs/requisitos/requisitos.md) | PRD completo (`RF-1` a `RF-12`, `RNF-1` a `RNF-8`), contrato do evento, governança SCA e critérios `AC1`–`AC13` |
 | **3. Desenho completo da solução (C4 + Arquitetura-Alvo AWS)** | [`docs/arquitetura/arquitetura-alvo.md`](docs/arquitetura/arquitetura-alvo.md) | Diagramas **C4 (Níveis 1, 2 e 3)** e **Arquitetura-Alvo AWS** com fontes editáveis em [`docs/arquitetura/diagramas/`](docs/arquitetura/diagramas/) |
-| **4. Justificativas de arquitetura e tecnologias (ADRs)** | [`docs/arquitetura/adr/README.md`](docs/arquitetura/adr/README.md) | Índice executivo e **ADRs 0001 a 0013** com alternativas avaliadas e trade-offs explícitos |
+| **4. Justificativas de arquitetura e tecnologias (ADRs)** | [`docs/arquitetura/adr/README.md`](docs/arquitetura/adr/README.md) | Índice executivo e **ADRs 0001 a 0014** com alternativas avaliadas e trade-offs explícitos |
 
 ### Diferenciais Estratégicos
 
@@ -58,13 +58,13 @@ O ecossistema financeiro do comerciante compreende quatro domínios de negócio 
 
 ## 2. Adequação de Escopo e Pragmatismo no MVP
 
-Para conciliar **rigor de prova arquitetural** com **pragmatismo de escopo**, a entrega separa explicitamente o **núcleo mínimo obrigatório do MVP** das **superfícies opcionais de demonstração e operação local**:
+A linha principal entrega **só o que o enunciado pede, com a prova de que funciona** ([ADR-0014](docs/arquitetura/adr/0014-dois-servicos-autonomos-e-right-sizing.md)). A versão anterior — ModularMonolith de referência, frontend Blazor BFF e cliente de terminal — continua íntegra na branch [`showcase/completa`](../../tree/showcase/completa) para quem quiser ver o padrão corporativo aplicado.
 
 | Camada da Entrega | O que contém | Papel e justificativa pragmática |
 |---|---|---|
-| **Núcleo do MVP** *(Obrigatório)* | `Modules.Lancamentos`, `Modules.Consolidado`, `WebAPI` (2 deploys isolados), `BackgroundServer` (Outbox + Consumer + DLT), `Migrator`, PostgreSQL e Kafka KRaft | Mínimo indispensável para comprovar isolamento real de falha (RNF-1), consistência eventual sem perda/duplicação e leitura O(1) a 50 req/s (RNF-2). |
-| **Economias deliberadas de escopo** *(Evitando overengineering)* | Sem Event Sourcing completo ([ADR-0008](docs/arquitetura/adr/0008-event-sourcing-vs-ledger.md)), sem MediatR comercial, sem EF Core onde SQL explícito é mais simples ([ADR-0006](docs/arquitetura/adr/0006-stack-dotnet-10.md)) e instância única de banco com isolamento lógico ([ADR-0003](docs/arquitetura/adr/0003-postgresql-bancos-logicos.md)) | Rejeita complexidade acidental onde não há *driver* de negócio ativo, deixando gatilhos objetivos para evolução futura. |
-| **Superfícies complementares de inspeção** *(Opcionais)* | Frontend Blazor Server BFF ([ADR-0010](docs/arquitetura/adr/0010-frontend-blazor-bff.md)), cliente CLI `Cashflow.Terminal`, `./start.sh` ([ADR-0011](docs/arquitetura/adr/0011-superficie-de-demonstracao.md)) e stack local ELK + Prometheus + Grafana | Não fazem parte do requisito funcional mínimo; foram incluídos como clientes externos desacoplados (consomem apenas HTTP) para permitir experimentar perfis de acesso, estorno e observabilidade em um único comando. |
+| **Núcleo do MVP** *(Obrigatório)* | `Cashflow.Lancamentos.Api` (com o publicador do outbox embutido), `Cashflow.Consolidado.Api` (com o consumidor + DLT embutido), `Cashflow.Contracts`, `Cashflow.ServiceDefaults`, PostgreSQL e Kafka KRaft — **4 containers** | Mínimo indispensável para comprovar isolamento real de falha (RNF-1), consistência eventual sem perda/duplicação e leitura O(1) a 50 req/s (RNF-2). |
+| **Economias deliberadas de escopo** *(Evitando overengineering)* | Sem host de workers compartilhado, sem `Migrator` separado, sem mediador/`Dispatcher` nem camadas genéricas sem segunda implementação ([ADR-0014](docs/arquitetura/adr/0014-dois-servicos-autonomos-e-right-sizing.md)); sem Event Sourcing completo ([ADR-0008](docs/arquitetura/adr/0008-event-sourcing-vs-ledger.md)); SQL explícito em vez de EF Core ([ADR-0006](docs/arquitetura/adr/0006-stack-dotnet-10.md)); instância única de banco com isolamento lógico ([ADR-0003](docs/arquitetura/adr/0003-postgresql-bancos-logicos.md)) | Rejeita complexidade acidental onde não há *driver* de negócio ativo, deixando gatilhos objetivos para evolução futura. |
+| **Observabilidade pesada** *(Opcional, `--profile observability`)* | ELK (Elasticsearch + Kibana) e Prometheus + Grafana com SLOs e alertas | `/metrics`, logs JSON estruturados e `/health/ready` estão sempre ativos em cada serviço; a stack de visualização sobe só quando pedida (`./start.sh up --observability`). |
 
 ---
 
@@ -78,7 +78,7 @@ Para conciliar **rigor de prova arquitetural** com **pragmatismo de escopo**, a 
 
 ![C4 Nível 2 — Containers](docs/arquitetura/diagramas/c4-containers.drawio.png)
 
-*(O **C4 Nível 3 — Diagrama de Componentes** dos módulos internos está disponível em [`docs/arquitetura/arquitetura-alvo.md`](docs/arquitetura/arquitetura-alvo.md#3-c4-nível-3--componentes-arquitetura-interna-dos-módulos) e [`docs/arquitetura/diagramas/c4-componentes.drawio.png`](docs/arquitetura/diagramas/c4-componentes.drawio.png).)*
+*(O **C4 Nível 3 — Diagrama de Componentes** de cada serviço está disponível em [`docs/arquitetura/arquitetura-alvo.md`](docs/arquitetura/arquitetura-alvo.md#3-c4-nível-3--componentes-arquitetura-interna-dos-serviços) e [`docs/arquitetura/diagramas/c4-componentes.drawio.png`](docs/arquitetura/diagramas/c4-componentes.drawio.png).)*
 
 ### Arquitetura-Alvo na AWS
 
@@ -86,45 +86,48 @@ Para conciliar **rigor de prova arquitetural** com **pragmatismo de escopo**, a 
 
 ### Destaques técnicos da implementação (.NET 10 LTS)
 
-- **Monólito Modular com deploy fisicamente isolado ([ADR-0009](docs/arquitetura/adr/0009-monolito-modular.md)):** um código coeso verificado por `ArchTests`, onde o binário `Cashflow.WebAPI` sobe **duas vezes em containers independentes** (`Modules:Lancamentos:Enabled` vs `Modules:Consolidado:Enabled`), garantindo isolamento real de processo e rede sem duplicar pipeline transversal.
+- **Dois serviços autônomos, fronteiras provadas no binário ([ADR-0014](docs/arquitetura/adr/0014-dois-servicos-autonomos-e-right-sizing.md)):** `Cashflow.Lancamentos.Api` e `Cashflow.Consolidado.Api` não se referenciam; cada um aplica o próprio esquema (`Database:AutoMigrate`) e carrega o próprio worker. `Cashflow.ArchTests` quebra o build se um serviço conhecer o outro, se o domínio depender de banco/broker/HTTP ou se o Kafka escapar do worker.
+- **Caminho de um lançamento em uma leitura:** endpoint → `RegistrarLancamentoUseCase` → transação única (lançamento + outbox + resposta idempotente) → `OutboxPublisherWorker` (`FOR UPDATE SKIP LOCKED`, `acks=all`) → Kafka → `LancamentoEventConsumerWorker` (4 tentativas, DLT) → `ProjetarMovimentoUseCase` (deduplicação por `eventId`, O(1) no dia).
 - **Validação JWT pronta para nuvem e para ambiente local ([ADR-0012](docs/arquitetura/adr/0012-options-validados-e-estrategias-nos-pontos-de-variacao.md)):** com `Auth:Authority` configurado, as APIs validam tokens via **OIDC Discovery / JWKS** (padrão do Amazon Cognito, provado em teste automatizado contra emissor OIDC simulado); sem `Auth:Authority`, opera com chave local de desenvolvimento e habilita `/dev/token`.
 
 ---
 
 ## 4. Como Rodar Localmente
 
-Pré-requisitos: **Docker com Compose**, **.NET 10 SDK** (para testes/CLI) e `jq` (apenas para o roteiro manual via `curl`).
+Pré-requisitos: **Docker com Compose**, **.NET 10 SDK** (para a suíte) e `jq` (apenas para o roteiro manual via `curl` abaixo).
 
 ### Caminho rápido: `./start.sh`
 
 ```bash
-./start.sh               # pré-requisitos → suíte de testes → stack completa → health checks → ELK → painel (--sem-testes pula a suíte)
-./start.sh demo          # roteiro ponta a ponta narrado: lançar → outbox → Kafka → consolidado → estorno → idempotência
-./start.sh terminal      # cliente interativo de terminal por perfil (sobe a stack automaticamente se necessário)
-./start.sh load          # prova de carga do RNF-2 com k6 na rede do Compose (compatível com Linux, macOS e Windows)
-./start.sh test          # compila e executa toda a suíte exibindo cada teste aprovado
-./start.sh status        # estado dos containers e saúde individual dos serviços
-./start.sh down          # encerra a stack (--volumes remove dados persistidos)
+./start.sh                       # pré-requisitos → suíte → 4 containers → health checks → painel (--sem-testes pula a suíte)
+./start.sh up --observability    # soma ELK e Prometheus/Grafana (aplica ILM, template e data view no Kibana)
+./start.sh demo                  # roteiro narrado em curl: lançar → idempotência → consolidado → estorno → 409 do 2º estorno
+./start.sh load                  # prova de carga do RNF-2 com k6 na rede do Compose (Linux, macOS e Windows)
+./start.sh test                  # compila e executa toda a suíte exibindo cada teste aprovado
+./start.sh status                # estado dos containers e saúde individual dos serviços
+./start.sh down                  # encerra a stack (--volumes remove dados persistidos)
 ```
+
+> Portas 8080/8081 ocupadas? `LANCAMENTOS_PORT=18080 CONSOLIDADO_PORT=18081 ./start.sh`.
 
 ### Subida manual via Docker Compose
 
 ```bash
-docker compose up -d --build
-observability/scripts/apply-elk.sh   # aplica política ILM, template de índice e data view no Kibana
+docker compose up -d --build                                  # postgres, kafka, lancamentos-api, consolidado-api
+CASHFLOW_ELASTICSEARCH_URL=http://elasticsearch:9200 \
+  docker compose --profile observability up -d --build         # + elasticsearch, kibana, prometheus, grafana
+observability/scripts/apply-elk.sh                            # ILM, template de índice e data view no Kibana
 ```
 
 > Caso reutilize volumes de uma execução anterior, execute `docker compose down -v` antes para que `infra/postgres/init.sql` recrie os bancos lógicos e usuários segregados.
 
 | Serviço | URL Local | Credenciais / Observação |
 |---|---|---|
-| **API de Lançamentos** (`lancamentos-api`) | http://localhost:8080 | OpenAPI: `/openapi/v1.json` · Scalar UI: `/scalar` |
-| **API de Consolidado** (`consolidado-api`) | http://localhost:8081 | OpenAPI: `/openapi/v1.json` · Scalar UI: `/scalar` |
-| **Workers Assíncronos** (`background-server`) | http://localhost:8082 | `/health` e `/metrics` (Outbox e Consumidor Kafka) |
-| **Frontend BFF Opcional** (`web`) | http://localhost:8090 | `operador` / `Operador@123` · `consulta` / `Consulta@123` · `loja2` / `Loja2@123` |
-| **Grafana** (*Golden Signals*) | http://localhost:3000 | `admin` / `admin` |
-| **Kibana** (`cashflow-logs-*`) | http://localhost:5601 | Logs estruturados JSON correlacionados |
-| **Prometheus** | http://localhost:9090 | Scraping e regras de alerta em `observability/prometheus/rules/` |
+| **API de Lançamentos** (`lancamentos-api`) | http://localhost:8080 | OpenAPI: `/openapi/v1.json` · Scalar UI: `/scalar` · `/metrics` · `/health/ready` · `/dev/token` |
+| **API de Consolidado** (`consolidado-api`) | http://localhost:8081 | OpenAPI: `/openapi/v1.json` · Scalar UI: `/scalar` · `/metrics` · `/health/ready` |
+| **Grafana** (*Golden Signals*, perfil `observability`) | http://localhost:3000 | `admin` / `admin` |
+| **Kibana** (`cashflow-logs-*`, perfil `observability`) | http://localhost:5601 | Logs estruturados JSON correlacionados |
+| **Prometheus** (perfil `observability`) | http://localhost:9090 | Scraping e regras de alerta em `observability/prometheus/rules/` |
 
 ### Prova de carga reproduzível (RNF-2)
 
@@ -173,18 +176,16 @@ curl -s "localhost:8081/api/v1/consolidado/$DIA" -H "Authorization: Bearer $TOKE
 DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false dotnet test --solution Cashflow.slnx
 ```
 
-A suíte conta com **154 testes automatizados** (os testes de integração e ponta a ponta provisionam instâncias reais de PostgreSQL e Kafka via *Testcontainers*). É possível filtrar diretamente por critério de aceite do PRD: `dotnet test --solution Cashflow.slnx --filter-trait "Criterio=AC4"`.
+A suíte conta com **101 testes automatizados** (os testes de integração e ponta a ponta provisionam instâncias reais de PostgreSQL e Kafka via *Testcontainers*). É possível filtrar diretamente por critério de aceite do PRD: `dotnet test --solution Cashflow.slnx --filter-trait "Criterio=AC4"`.
 
 | Projeto de Teste | Testes | Cobertura de Comportamento e Arquitetura |
 |---|---:|---|
-| `Modules.Lancamentos.UnitTests` | 24 | Invariantes de lançamento e estorno, cálculo de dia de negócio (`America/Sao_Paulo`), contrato de tipos e hash de idempotência |
-| `Modules.Lancamentos.IntegrationTests` | 37 | Idempotência (`201`, replay, `422`, `409`), estorno e isolamento multi-comerciante, OIDC/JWKS simulado, métricas, OpenAPI por escopo e `/health` |
-| `Modules.Consolidado.UnitTests` | 8 | Sinal contábil, rejeição estrita de tipos fora do contrato, anulação por estorno, saldo de abertura e dias sem movimento |
-| `Modules.Consolidado.IntegrationTests` | 7 | Consulta O(1), propagação de chegadas tardias para dias subsequentes, validação de data, isolamento de rotas, carga de 50 req/s e OpenAPI |
-| `EndToEndTests` | 5 | Topologia completa com PostgreSQL + Kafka reais: fluxo até o consolidado, estorno, deduplicação de entrega repetida, desvio para DLT (`1+3` tentativas) e escrita disponível com Consolidado parado |
-| `ArchTests` | 21 | Regras estruturais (NetArchTest): direção de dependências, isolamento entre módulos, obrigatoriedade de passagem pelo `Dispatcher` e desacoplamento HTTP dos clientes |
-| `BlazorServerSide.IntegrationTests` | 33 | Autenticação por cookie `HttpOnly`, proteção antiforgery, ausência de JWT no navegador, segregação por perfil e integração das telas |
-| `Terminal.Tests` | 19 | Fluxos operacionais e de demonstração da CLI validados com `TestConsole` |
+| `Lancamentos.UnitTests` | 24 | Invariantes de lançamento e estorno, cálculo de dia de negócio (`America/Sao_Paulo`), contrato de tipos e hash de idempotência |
+| `Lancamentos.IntegrationTests` | 37 | Idempotência (`201` com replay, `422`, `409`), estorno e isolamento multi-comerciante, OIDC/JWKS simulado, métricas, OpenAPI por escopo, `/health` e o worker embutido |
+| `Consolidado.UnitTests` | 12 | Sinal contábil, rejeição estrita de tipos fora do contrato, anulação por estorno, saldo de abertura e a política de tentativas que decide o desvio para a DLT |
+| `Consolidado.IntegrationTests` | 9 | Consulta O(1), propagação de chegadas tardias, deduplicação por `eventId`, validação de data, isolamento de rotas, carga de 50 req/s e OpenAPI |
+| `EndToEndTests` | 5 | Os dois serviços com PostgreSQL + Kafka reais: fluxo até o consolidado, estorno, deduplicação de entrega repetida, desvio para DLT e escrita disponível com o Consolidado inteiro parado |
+| `ArchTests` | 14 | Fronteiras (NetArchTest): serviços que não se conhecem, `Contracts` e `ServiceDefaults` independentes, domínio puro, endpoints sem SQL direto e Kafka confinado ao worker |
 
 ### Organização dos projetos (`src/` e `tests/`)
 
@@ -192,15 +193,7 @@ Cada projeto possui um `README.md` próprio detalhando responsabilidades e front
 
 | Projeto | Papel Arquitetural | Documentação |
 |---|---|---|
-| `Cashflow.CrossCuttingConcerns` | Provedor de tempo, pseudonimização de logs, exceções e utilitários base sem dependências externas | [README](src/Cashflow.CrossCuttingConcerns/README.md) |
-| `Cashflow.Domain` | Abstrações de entidade, raiz de agregação, eventos de domínio, `IRepository`/`IUnitOfWork` e portas de mensageria | [README](src/Cashflow.Domain/README.md) |
-| `Cashflow.Application` | Contratos `ICommand`/`IQuery`, `Dispatcher` e decorators transversais `[AuditLog]` e `[DatabaseRetry]` | [README](src/Cashflow.Application/README.md) |
-| `Cashflow.Contracts` | Envelope versionado `CashflowEvent<T>`, payload, constantes de contrato e nomes de tópicos | [README](src/Cashflow.Contracts/README.md) |
-| `Cashflow.Infrastructure` | Adaptadores Kafka (retry + DLT + lag), Dapper/Npgsql, Serilog, OpenTelemetry, OpenAPI e autenticação JWT/JWKS | [README](src/Cashflow.Infrastructure/README.md) |
-| `Cashflow.Modules.Lancamentos` | Contexto de escrita: comandos, domínio, outbox transacional, repositórios SQL e endpoints Minimal API | [README](src/Cashflow.Modules.Lancamentos/README.md) |
-| `Cashflow.Modules.Consolidado` | Contexto de leitura: projeção idempotente, consumidor de eventos, consultas O(1) e endpoints Minimal API | [README](src/Cashflow.Modules.Consolidado/README.md) |
-| `Cashflow.WebAPI` | Host HTTP parametrizado por módulo (`Modules:<X>:Enabled`) para deploy independente | [README](src/Cashflow.WebAPI/README.md) |
-| `Cashflow.BackgroundServer` | Host dos workers assíncronos (publicador de outbox e consumidor Kafka) | [README](src/Cashflow.BackgroundServer/README.md) |
-| `Cashflow.Migrator` | Executor idempotente de migrações SQL por módulo na inicialização | [README](src/Cashflow.Migrator/README.md) |
-| `Cashflow.Blazor.Modules` / `BlazorServerSide` | Cliente web opcional em arquitetura BFF | [Modules](src/Cashflow.Blazor.Modules/README.md) · [Host](src/Cashflow.BlazorServerSide/README.md) |
-| `Cashflow.Terminal` | Cliente CLI opcional para demonstração guiada e inspeção operacional | [README](src/Cashflow.Terminal/README.md) |
+| `Cashflow.Contracts` | Envelope versionado `CashflowEvent<T>`, payload, constantes de contrato e nomes de tópicos — o único acoplamento entre os serviços | [README](src/Cashflow.Contracts/README.md) |
+| `Cashflow.ServiceDefaults` | Transversal das duas APIs: Serilog, relógio e fuso de negócio, `DbSession` (Npgsql + Dapper), JWT (OIDC/JWKS × chave local), Problem Details, OpenAPI/Scalar, OpenTelemetry/Prometheus e sondas de saúde | [README](src/Cashflow.ServiceDefaults/README.md) |
+| `Cashflow.Lancamentos.Api` | Serviço de escrita: registro, estorno por contra-lançamento, idempotência, outbox transacional e `OutboxPublisherWorker` | [README](src/Cashflow.Lancamentos.Api/README.md) |
+| `Cashflow.Consolidado.Api` | Serviço de leitura: consulta O(1), `LancamentoEventConsumerWorker` (retry + DLT) e projeção idempotente | [README](src/Cashflow.Consolidado.Api/README.md) |

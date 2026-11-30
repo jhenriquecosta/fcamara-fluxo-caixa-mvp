@@ -4,7 +4,7 @@
 **Data:** 2026-11-19
 **Autor:** J Henrique Costa
 **Versão do documento:** 1.0
-**Relacionados:** ADR-0002 (Kafka), ADR-0005 (projeção, DLT), ADR-0006 (stack), ADR-0009 (monólito modular)
+**Relacionados:** ADR-0002 (Kafka), ADR-0005 (projeção, DLT), ADR-0006 (stack), ADR-0009 (monólito modular, superado pelo ADR-0014)
 **Análise completa:** [`docs/arquitetura/avaliacao-de-padroes.md`](../avaliacao-de-padroes.md)
 
 ## Contexto

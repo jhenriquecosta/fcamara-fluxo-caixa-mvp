@@ -1,6 +1,6 @@
 # ADR-0009 — Monólito modular no molde do ModularMonolith de referência
 
-**Status:** accepted
+**Status:** superseded por [ADR-0014](0014-dois-servicos-autonomos-e-right-sizing.md) na linha principal — implementação preservada na branch `showcase/completa`
 **Data:** 2026-11-18
 **Autor:** J Henrique Costa
 **Versão do documento:** 1.0

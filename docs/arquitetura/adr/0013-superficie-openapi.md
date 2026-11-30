@@ -3,7 +3,7 @@
 **Status:** accepted
 **Data:** 2026-11-19
 **Autor:** J Henrique Costa
-**Relacionados:** ADR-0009 (monólito modular e referência) · ADR-0010 (frontend BFF e `/dev/token`) · Research #0004 (`docs/ultron/tasks/0010-openapi-das-apis/research.md`)
+**Relacionados:** ADR-0014 (dois serviços autônomos; cada um publica o seu `/openapi/v1.json`) · ADR-0009 e ADR-0010 (superados) · Research #0004 (`docs/ultron/tasks/0010-openapi-das-apis/research.md`)
 
 ## Contexto
 

@@ -24,14 +24,17 @@ Este diretório centraliza o registro formal de decisões arquiteturais (**ADRs*
 | ADR | Título | Status | Decisão central e trade-off assumido |
 |---|---|---|---|
 | [ADR-0006](0006-stack-dotnet-10.md) | Stack .NET 10 LTS, Npgsql/Dapper e Outbox explícito | `accepted` | Adota .NET 10 LTS (vigente após fim de suporte do .NET 8/9 em nov/2026), SQL explícito via Dapper e Outbox sem dependência de frameworks com licença comercial (MassTransit v9). |
-| [ADR-0007](0007-estrutura-camadas-lib-comum.md) | Separação em camadas e biblioteca comum | `superseded` | Primeira iteração estrutural por camadas técnicas; **substituída pelo [ADR-0009](0009-monolito-modular.md)**. |
-| [ADR-0009](0009-monolito-modular.md) | Monólito Modular com isolamento físico no deploy | `accepted` | Organiza o código em módulos independentes verificados por `ArchTests` (`Lancamentos` e `Consolidado`) e implanta o mesmo host HTTP em processos isolados por configuração (`Modules:<X>:Enabled`). |
+| [ADR-0014](0014-dois-servicos-autonomos-e-right-sizing.md) | Dois serviços autônomos enxutos e right-sizing do MVP | `accepted` | `Cashflow.Lancamentos.Api` e `Cashflow.Consolidado.Api` independentes, cada um com banco, esquema e worker embutido (outbox / consumidor + DLT); fronteiras provadas por `ArchTests`; compose padrão com 4 containers e observabilidade pesada em `--profile observability`. |
+| [ADR-0007](0007-estrutura-camadas-lib-comum.md) | Separação em camadas e biblioteca comum | `superseded` | Primeira iteração estrutural por camadas técnicas; substituída pelo ADR-0009. |
+| [ADR-0009](0009-monolito-modular.md) | Monólito Modular com isolamento físico no deploy | `superseded` | Host único ligado por `Modules:<X>:Enabled` + `BackgroundServer` compartilhado; **substituído pelo [ADR-0014](0014-dois-servicos-autonomos-e-right-sizing.md)** e preservado em `showcase/completa`. |
 | [ADR-0012](0012-options-validados-e-estrategias-nos-pontos-de-variacao.md) | Options validados na subida e Strategy nos pontos de variação | `proposed` *(parcial)* | Aplica padrões apenas onde há variação real: **Strategy de validação JWT (OIDC/JWKS × chave local)** e **tipagem do contrato de lançamento** já implementados; Options na subida e Polly catalogados para evolução. |
 
-### 3. Contratos de Integração e Clientes de Referência (Opcionais ao MVP)
+### 3. Contratos de Integração e Clientes de Referência
+
+> Na linha principal, a demonstração é `./start.sh demo` (curl contra a API pública) e a UI Scalar; o frontend e o Terminal vivem na branch `showcase/completa`.
 
 | ADR | Título | Status | Decisão central e trade-off assumido |
 |---|---|---|---|
 | [ADR-0013](0013-superficie-openapi.md) | Superfície OpenAPI nativa com escopos formais por rota | `accepted` | Publica `/openapi/v1.json` por unidade de deploy com escopos OAuth2 derivados diretamente das políticas de autorização dos endpoints e UI Scalar restrita a desenvolvimento. |
-| [ADR-0010](0010-frontend-blazor-bff.md) | Frontend Blazor Server como BFF (cliente de demonstração) | `accepted` | Implementa cliente web opcional sobre a API pública mantendo o JWT exclusivamente no servidor (cookie `HttpOnly`), demonstrando segregação de perfis (`operador` vs `consulta`). |
-| [ADR-0011](0011-superficie-de-demonstracao.md) | Superfície de demonstração unificada (`start.sh` e Terminal) | `accepted` | Provê automação executável em um comando (`./start.sh`) e cliente CLI para inspeção ao vivo do fluxo ponta a ponta, resiliência e métricas durante avaliações técnicas. |
+| [ADR-0010](0010-frontend-blazor-bff.md) | Frontend Blazor Server como BFF (cliente de demonstração) | `superseded` *(ADR-0014; em `showcase/completa`)* | Implementa cliente web opcional sobre a API pública mantendo o JWT exclusivamente no servidor (cookie `HttpOnly`), demonstrando segregação de perfis (`operador` vs `consulta`). |
+| [ADR-0011](0011-superficie-de-demonstracao.md) | Superfície de demonstração unificada (`start.sh` e Terminal) | `superseded` *(ADR-0014; em `showcase/completa`)* | Provê automação executável em um comando (`./start.sh`) e cliente CLI para inspeção ao vivo do fluxo ponta a ponta, resiliência e métricas durante avaliações técnicas. |

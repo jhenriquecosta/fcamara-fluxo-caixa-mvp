@@ -1,6 +1,6 @@
 # ADR-0011 — Superfície de demonstração: um cliente, duas UIs e o start.sh
 
-**Status:** accepted
+**Status:** superseded por [ADR-0014](0014-dois-servicos-autonomos-e-right-sizing.md) na linha principal — implementação preservada na branch `showcase/completa`
 **Data:** 2026-11-19
 **Autor:** J Henrique Costa
 **Relacionados:** ADR-0010 (frontend BFF), ADR-0001 (falha isolada) · PRD-0004 · Research #0003

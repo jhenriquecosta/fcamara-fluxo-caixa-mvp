@@ -2,6 +2,9 @@
 
 > Status: **parcialmente implementada**. O item 2 (Strategy do JWT) e o item 5 (contrato tipado do lançamento) já estão implementados e testados; os itens 1, 3 e 4 seguem mapeados como evolução controlada. A decisão formal está no [ADR-0012](adr/0012-options-validados-e-estrategias-nos-pontos-de-variacao.md).
 
+
+> **Nota de contexto ([ADR-0014](adr/0014-dois-servicos-autonomos-e-right-sizing.md), 2026-11-30):** esta avaliação foi feita sobre o ModularMonolith (preservado em `showcase/completa`). Na linha principal, os serviços chamam os casos de uso diretamente e o `Dispatcher` saiu — o item 9 vale com mais força (nenhum mediador). A política de tentativas do consumidor ficou isolada em `TentativasDeConsumo`, que é o ponto de troca para o item 3 (Polly).
+
 ## O critério
 
 Um padrão reduz a dívida técnica quando responde a uma **variação real**: algo que já muda entre ambientes, ou que a arquitetura-alvo já diz que vai mudar. Aplicado onde nada varia, ele aumenta a dívida, porque acrescenta indireção que alguém precisa entender, testar e manter sem retorno nenhum.
@@ -25,7 +28,7 @@ Cada candidato abaixo passou por quatro perguntas:
 | 6 | Polimorfismo no `TipoLancamento` | nenhuma: crédito e débito são o domínio | **não aplicar** | — |
 | 7 | Resultado que gera a própria resposta HTTP | nenhuma | **não aplicar** | — |
 | 8 | Strategy do dia de negócio (fuso por comerciante) | fora do escopo (requisito fixa São Paulo) | **não aplicar** | — |
-| 9 | Biblioteca de mediador (MediatR) | nenhuma; o `Dispatcher` já cumpre o papel | **não aplicar** | — |
+| 9 | Biblioteca de mediador (MediatR) | nenhuma; os endpoints chamam o caso de uso diretamente (ADR-0014) | **não aplicar** | — |
 
 ---
 

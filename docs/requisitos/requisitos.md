@@ -120,12 +120,12 @@ Todas as dependências de produção utilizam licenças permissivas de código a
 | `Npgsql` + `Dapper` | `10.0.3` / `2.1.89` | PostgreSQL / Apache-2.0 | Driver PostgreSQL com pools dedicados e mapeamento SQL explícito |
 | `Confluent.Kafka` | `2.16.0` | Apache-2.0 | Producer (`acks=all`) e Consumer com controle manual de offset |
 | `OpenTelemetry.*` + `Serilog.*` | `1.11+` / `8.x` | Apache-2.0 | Métricas Prometheus/OTel e logs estruturados JSON |
-| `Scalar.AspNetCore` / `Spectre.Console` | `2.16.16` / `0.50+` | MIT | Explorador OpenAPI em desenvolvimento e cliente CLI opcional de demonstração |
+| `Scalar.AspNetCore` | `2.16.16` | MIT | Explorador OpenAPI em desenvolvimento |
 
 ## 9. Escopo e fronteiras declaradas
 
 - **Núcleo obrigatório do MVP:** APIs REST dos dois serviços, persistência isolada, Outbox + Kafka + DLT, autenticação/escopos, testes automatizados e documentação completa de arquitetura.
-- **Extensões opcionais de demonstração (incluídas para inspeção executiva/técnica, sem alterar o núcleo):** cliente web BFF em Blazor Server ([ADR-0010](../arquitetura/adr/0010-frontend-blazor-bff.md)), cliente de terminal interativo e orquestrador `./start.sh` ([ADR-0011](../arquitetura/adr/0011-superficie-de-demonstracao.md)).
+- **Demonstração e observabilidade sem alterar o núcleo ([ADR-0014](../arquitetura/adr/0014-dois-servicos-autonomos-e-right-sizing.md)):** `./start.sh demo` narra o fluxo em `curl` contra a API pública; ELK e Prometheus/Grafana sobem sob `--profile observability`. O cliente web Blazor BFF e o cliente de terminal ficam na branch `showcase/completa` (ADRs 0010 e 0011, superados na linha principal).
 - **Fora de escopo do MVP:** provisionamento real na AWS (entregue como arquitetura-alvo e estimativa de custos); ERP contábil/fiscal completo (impostos, notas fiscais, conciliação bancária automática); lançamentos retroativos escolhidos pelo cliente ([ADR-0005](../arquitetura/adr/0005-projecao-consolidado.md)); operação multi-região ativa-ativa.
 
 ## 10. Critérios de aceitação verificáveis

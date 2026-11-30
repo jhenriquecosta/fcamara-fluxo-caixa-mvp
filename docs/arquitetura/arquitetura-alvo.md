@@ -1,6 +1,6 @@
 # Arquitetura da Solução — Modelo C4 e Arquitetura-Alvo AWS
 
-**Autor:** J Henrique Costa · **Governança relacionada:** [Arquitetura de Negócio (L1/L2)](../negocio/README.md) · [Requisitos (PRD)](../requisitos/requisitos.md) · [ADRs 0001–0013](adr/README.md)
+**Autor:** J Henrique Costa · **Governança relacionada:** [Arquitetura de Negócio (L1/L2)](../negocio/README.md) · [Requisitos (PRD)](../requisitos/requisitos.md) · [ADRs 0001–0014](adr/README.md)
 
 Este documento apresenta o desenho completo da solução de **Fluxo de Caixa Diário** em múltiplos níveis de abstração (**Modelo C4 — Níveis 1, 2 e 3**) e a **Arquitetura-Alvo na AWS**, demonstrando como o desacoplamento orientado a eventos atende simultaneamente ao isolamento de falhas na escrita (**RNF-1**) e à escala de leitura no consolidado diário (**RNF-2: 50 req/s com perda ≤ 5%**).
 
@@ -22,27 +22,28 @@ Posiciona o **Sistema de Fluxo de Caixa Diário** (`CAP-3`) perante seus atores 
 
 ## 2. C4 Nível 2 — Containers (Unidades de Execução e Dados)
 
-Detalha as unidades implantáveis independentes, os bancos de dados lógicos e o barramento de eventos que materializam o isolamento de falhas entre escrita e leitura.
+Detalha os dois serviços autônomos ([ADR-0014](adr/0014-dois-servicos-autonomos-e-right-sizing.md)) — cada um com API HTTP e worker assíncrono no mesmo processo —, os bancos de dados lógicos e o barramento de eventos que materializam o isolamento de falhas entre escrita e leitura.
 
 ![C4 Nível 2 — Diagrama de Containers](diagramas/c4-containers.drawio.png)
 
 **Por que esta topologia resolve as forças em tensão do negócio:**
 - **Falha isolada por construção ([ADR-0001](adr/0001-dois-servicos-outbox-projecao.md)):** a **API de Lançamentos** nunca realiza chamada síncrona à **API de Consolidado Diário**. Se o Consolidado cair ou reiniciar, os lançamentos seguem sendo gravados com confirmação transacional imediata (`201 Created`).
 - **Escala assimétrica ([ADR-0005](adr/0005-projecao-consolidado.md)):** a **API de Consolidado** responde consultas de pico (50 req/s) com um único `SELECT` indexado por `(comerciante_id, data)` sobre `consolidado_diario` — complexidade **O(1)**, sem *joins* nem somatórios em tempo de leitura.
-- **Cliente Web BFF opcional ([ADR-0010](adr/0010-frontend-blazor-bff.md)):** demarcado com linha tracejada por ser uma superfície complementar de demonstração construída estritamente sobre o contrato HTTP público das APIs.
+- **Worker junto do seu serviço ([ADR-0014](adr/0014-dois-servicos-autonomos-e-right-sizing.md)):** o publicador do outbox vive no processo de Lançamentos e o consumidor (retry + DLT) no de Consolidado. A queda do Consolidado inteiro não toca o processo de escrita; ao voltar, o consumidor alcança pelo offset commitado.
 
 ---
 
-## 3. C4 Nível 3 — Componentes (Arquitetura Interna dos Módulos)
+## 3. C4 Nível 3 — Componentes (Arquitetura Interna dos Serviços)
 
-Expõe a estrutura interna dos módulos `Cashflow.Modules.Lancamentos` e `Cashflow.Modules.Consolidado` sob Clean/Hexagonal Architecture ([ADR-0009](adr/0009-monolito-modular.md)), cujas regras de dependência são verificadas automaticamente por **21 testes de arquitetura (`Cashflow.ArchTests`)**.
+Expõe a estrutura interna de `Cashflow.Lancamentos.Api` e `Cashflow.Consolidado.Api` ([ADR-0014](adr/0014-dois-servicos-autonomos-e-right-sizing.md)): cada serviço organiza o código por papel — `Endpoints`, `UseCases`, `Domain`, `Data`, `Outbox`/`Messaging`, `Observability` — sem interfaces de implementação única. As fronteiras são verificadas automaticamente por **14 testes de arquitetura (`Cashflow.ArchTests`)**.
 
 ![C4 Nível 3 — Diagrama de Componentes](diagramas/c4-componentes.drawio.png)
 
 **Invariantes estruturais garantidos pelos componentes:**
-- **Mediação uniforme via `Dispatcher`:** endpoints HTTP, workers de fundo e consumidores Kafka nunca dependem de handlers concretos; despacham comandos/consultas (`ICommand`/`IQuery`) atravessando os decorators transversais `[AuditLog]` e `[DatabaseRetry]`.
-- **Contrato desacoplado (`Cashflow.Contracts`):** os dois módulos compartilham apenas o schema imutável do evento (`CashflowEvent<LancamentoEventPayload>` e `TiposDeLancamento`), sem qualquer referência cruzada entre os assemblies de domínio/repositório.
-- **Proteção contra eventos inválidos:** `MovimentoDoDia` rejeita qualquer tipo fora do contrato na construção, forçando o `KafkaReceiver` a desviar mensagens corrompidas para a `.DLT` após `1 + 3` tentativas em vez de contaminar o saldo em silêncio.
+- **Caminho direto, um caso de uso por classe:** o endpoint chama `RegistrarLancamentoUseCase`, `EstornarLancamentoUseCase` ou `ConsultarConsolidadoDoDiaUseCase`; o worker chama `ProjetarMovimentoUseCase`. Endpoints não chegam ao SQL sem passar por um caso de uso, e o `Domain` não conhece banco, broker nem HTTP.
+- **Contrato desacoplado (`Cashflow.Contracts`):** os dois serviços compartilham apenas o schema do evento (`CashflowEvent<LancamentoEventPayload>` e `TiposDeLancamento`), sem referência cruzada de tipo nem de assembly; o transversal (`Cashflow.ServiceDefaults`) não conhece nenhum serviço.
+- **Kafka confinado ao worker:** só `Outbox/OutboxPublisherWorker` e `Messaging/LancamentoEventConsumerWorker` falam com o broker.
+- **Proteção contra eventos inválidos:** `MovimentoDoDia` rejeita qualquer tipo fora do contrato na construção; a política `TentativasDeConsumo` esgota `1 + 3` tentativas (1 s, 2 s, 4 s) e desvia a mensagem para a `.dlt` em vez de contaminar o saldo em silêncio.
 
 ---
 
@@ -79,8 +80,9 @@ Mapeia os containers da solução na infraestrutura gerenciada da AWS (`us-east-
 
 | Capacidade de Plataforma | Ambiente Alvo (AWS — Desenho) | Ambiente Local (`compose.yaml` — Executável) |
 |---|---|---|
-| Computação dos serviços | ECS Fargate (tasks isoladas por serviço) | Containers `lancamentos-api`, `consolidado-api` e `background-server` |
+| Computação dos serviços | ECS Fargate (um serviço ECS por API, worker no mesmo task) | Containers `lancamentos-api` e `consolidado-api`, cada um com o seu worker embutido |
 | Banco de dados | RDS PostgreSQL Multi-AZ (2 DBs lógicos) | PostgreSQL 17 (`infra/postgres/init.sql` criando os 2 DBs e usuários) |
 | Streaming de eventos | Amazon MSK (Kafka 4 KRaft) | Apache Kafka 4.0 em modo KRaft nativo (sem ZooKeeper) |
 | Identidade OIDC / JWT | Amazon Cognito + validação JWKS | Estratégia JWKS pronta (provada em teste com IdP OIDC simulado) + emissor local de desenvolvimento |
-| Logs, Métricas e Alarmes | CloudWatch Logs, Metrics, Alarms & Dashboards | Elasticsearch + Kibana + Prometheus (regras de alerta ativas) + Grafana (*Golden Signals*) |
+| Logs, Métricas e Alarmes | CloudWatch Logs, Metrics, Alarms & Dashboards | `/metrics` e logs JSON sempre ativos; Elasticsearch + Kibana + Prometheus (regras de alerta) + Grafana (*Golden Signals*) em `--profile observability` |
+| Migração de esquema | Tarefa de migração no pipeline (mudanças destrutivas) | `Database:AutoMigrate` em cada serviço (scripts `CREATE ... IF NOT EXISTS`) |

@@ -1,6 +1,6 @@
 # ADR-0010 — Frontend Blazor Server como BFF, com o host fazendo o papel de IdP local
 
-**Status:** accepted
+**Status:** superseded por [ADR-0014](0014-dois-servicos-autonomos-e-right-sizing.md) na linha principal — implementação preservada na branch `showcase/completa`
 **Data:** 2026-11-19
 **Autor:** J Henrique Costa
 **Versão do documento:** 1.0
