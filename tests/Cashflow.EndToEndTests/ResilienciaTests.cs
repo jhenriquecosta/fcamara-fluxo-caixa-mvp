@@ -19,8 +19,7 @@ public sealed class ResilienciaTests(PostgresFixture db, KafkaFixture kafka)
     public async Task Mensagem_que_falha_em_todas_as_tentativas_vai_para_a_DLT_sem_travar_o_consumo()
     {
         // Arrange
-        using var consumidor = new BackgroundServerFactory(db.ConnectionString, kafka.BootstrapServers,
-            lancamentos: false, consolidado: true).Iniciar();
+        using var consumidor = new ConsolidadoApiFactory(db.ConnectionString, kafkaBootstrap: kafka.BootstrapServers).Iniciar();
 
         // Act: um texto que nem é JSON chega ao tópico
         using var produtor = new ProducerBuilder<string, string>(
@@ -29,7 +28,7 @@ public sealed class ResilienciaTests(PostgresFixture db, KafkaFixture kafka)
             new Message<string, string> { Key = "malformado", Value = "{ nao-e-json" }, Ct);
         produtor.Flush(TimeSpan.FromSeconds(5));
 
-        // Assert: a métrica da DLT sobe (as tentativas levam ~7 s)
+        // Assert: a métrica da DLT sobe (as tentativas de teste são encurtadas para 200 ms)
         using var prometheus = consumidor.CreateClient();
         Assert.True(await EsperarMetricaPositivaAsync(prometheus, "cashflow_dlt_events_total", TimeSpan.FromSeconds(30)),
             "o evento não chegou à DLT");
@@ -37,18 +36,17 @@ public sealed class ResilienciaTests(PostgresFixture db, KafkaFixture kafka)
 
     /// <summary>
     /// Requisito central da arquitetura: o serviço de lançamentos não pode cair porque o consolidado caiu.
-    /// Sem a API e sem o consumidor do consolidado, os lançamentos seguem aceitando e o outbox segue
+    /// Com o serviço de Consolidado inteiro fora (API e consumidor), os lançamentos seguem aceitando e o outbox segue
     /// publicando; quando o consolidado volta, o consumidor alcança.
     /// </summary>
     [Fact]
     [Trait("Criterio", "AC8")]
     public async Task Lancamentos_segue_aceitando_com_o_consolidado_fora_e_o_consolidado_alcanca_ao_voltar()
     {
-        // Arrange: só a lancamentos-api e o publicador do outbox estão no ar
+        // Arrange: só o serviço de Lançamentos (com o publicador do outbox embutido) está no ar
         var comerciante = Guid.NewGuid();
-        using var lancamentosApi = WebApiFactory.SoLancamentos(db.ConnectionString, Topologia.Agora);
-        using var publicador = new BackgroundServerFactory(db.ConnectionString, kafka.BootstrapServers,
-            lancamentos: true, consolidado: false).Iniciar();
+        using var lancamentosApi = new LancamentosApiFactory(db.ConnectionString, Topologia.Agora,
+            kafkaBootstrap: kafka.BootstrapServers).Iniciar();
         using var cliente = lancamentosApi.CreateClient()
             .Autenticado(comerciante, "lancamentos.write", Guid.NewGuid().ToString());
 
@@ -60,10 +58,9 @@ public sealed class ResilienciaTests(PostgresFixture db, KafkaFixture kafka)
         Assert.True(await EsperarPublicacaoNoOutboxAsync(comerciante, TimeSpan.FromSeconds(15)),
             "o outbox não publicou com o consolidado fora");
 
-        // Act 2: o consolidado volta
-        using var consumidor = new BackgroundServerFactory(db.ConnectionString, kafka.BootstrapServers,
-            lancamentos: false, consolidado: true).Iniciar();
-        using var consolidadoApi = WebApiFactory.SoConsolidado(db.ConnectionString);
+        // Act 2: o serviço de Consolidado volta, com o consumidor embutido
+        using var consolidadoApi = new ConsolidadoApiFactory(db.ConnectionString,
+            kafkaBootstrap: kafka.BootstrapServers).Iniciar();
         using var clienteConsolidado = consolidadoApi.CreateClient().Autenticado(comerciante, "consolidado.read");
 
         // Assert 2: e alcança o que foi lançado enquanto esteve fora

@@ -41,8 +41,8 @@ Papéis canônicos mapeados 1:1 para as mesmas strings de label no GitHub. Ver `
 
 ### Domain docs
 
-Single-context — `CONTEXT.md` na raiz, ADRs em `docs/ultron/agents/adr/`. Ver `docs/ultron/agents/domain.md`.
+Single-context — arquitetura de negócio em `docs/negocio/README.md` e ADRs em `docs/arquitetura/adr/`. Ver `docs/ultron/agents/domain.md`.
 
 ### Stack
 
-Ainda sem código: a arquitetura-alvo (ADR-010) está em `docs/requisitos/`; a stack será decidida na fundação. Ver `docs/ultron/agents/stack.md`.
+.NET 10 LTS / ASP.NET Core Minimal APIs, PostgreSQL 17 (Npgsql + Dapper), Apache Kafka 4.x em modo KRaft, OpenTelemetry + Serilog (ELK e Prometheus/Grafana locais; alvo AWS com ECS Fargate, MSK, RDS Multi-AZ, Cognito e CloudWatch). Ver `docs/ultron/agents/stack.md`.

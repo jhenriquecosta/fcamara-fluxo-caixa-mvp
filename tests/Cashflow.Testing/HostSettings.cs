@@ -7,24 +7,22 @@ namespace Cashflow.Testing;
 /// </summary>
 internal static class HostSettings
 {
-    /// <summary>Escreve a autenticação dos testes, o nível de log e os <paramref name="valores"/> nas variáveis de ambiente.</summary>
-    public static void Aplicar(IReadOnlyDictionary<string, string?> valores)
+    /// <summary>Escreve banco, Kafka (vazio desliga o worker), autenticação, nível de log e os <paramref name="extras"/>.</summary>
+    public static void Aplicar(string connectionString, string? kafkaBootstrap, string? authority,
+        IReadOnlyDictionary<string, string?>? extras = null)
     {
+        Environment.SetEnvironmentVariable("ConnectionStrings__Default", connectionString);
+        Environment.SetEnvironmentVariable("Database__AutoMigrate", "false");
+        Environment.SetEnvironmentVariable("Kafka__BootstrapServers", kafkaBootstrap ?? string.Empty);
+        Environment.SetEnvironmentVariable("Kafka__RetryDelaysMs", null);
         Environment.SetEnvironmentVariable("Auth__Issuer", TestTokens.Issuer);
         Environment.SetEnvironmentVariable("Auth__Audience", TestTokens.Audience);
         Environment.SetEnvironmentVariable("Auth__SigningKey", TestTokens.SigningKey);
+        // Com Authority, o host valida pelo JWKS do emissor; sem ela, pela chave de desenvolvimento.
+        Environment.SetEnvironmentVariable("Auth__Authority", authority);
         Environment.SetEnvironmentVariable("Serilog__MinimumLevel__Default", "Warning");
 
-        foreach (var (chave, valor) in valores)
+        foreach (var (chave, valor) in extras ?? new Dictionary<string, string?>())
             Environment.SetEnvironmentVariable(chave, valor);
     }
-
-    /// <summary>Liga ou desliga cada módulo, todos apontando para o banco do teste.</summary>
-    public static Dictionary<string, string?> Modulos(string connectionString, bool lancamentos, bool consolidado) => new()
-    {
-        ["Modules__Lancamentos__Enabled"] = lancamentos.ToString(),
-        ["Modules__Lancamentos__ConnectionStrings__Default"] = connectionString,
-        ["Modules__Consolidado__Enabled"] = consolidado.ToString(),
-        ["Modules__Consolidado__ConnectionStrings__Default"] = connectionString
-    };
 }

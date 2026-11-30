@@ -1,10 +1,10 @@
 # Cashflow.EndToEndTests
 
-> A topologia do compose dentro do processo de teste: duas APIs, o BackgroundServer, PostgreSQL e Kafka reais.
+> A topologia do compose dentro do processo de teste: duas APIs, o os workers embutidos em cada serviço.
 
 ## Por que existe
 
-O valor da arquitetura está no que acontece **entre** os módulos: o lançamento atravessa o outbox, o Kafka e a projeção e aparece no consolidado; um evento repetido não soma duas vezes; uma mensagem envenenada vai para a DLT sem travar o consumo; o consolidado fora do ar não derruba os lançamentos. Nenhum teste de módulo enxerga isso.
+O valor da arquitetura está no que acontece **entre** os serviços: o lançamento atravessa o outbox, o Kafka e a projeção e aparece no consolidado; um evento repetido não soma duas vezes; uma mensagem envenenada vai para a DLT sem travar o consumo; o consolidado fora do ar não derruba os lançamentos. Nenhum teste de um serviço sozinho enxerga isso.
 
 ## O que cobre
 
@@ -18,4 +18,4 @@ O valor da arquitetura está no que acontece **entre** os módulos: o lançament
 
 ## Como roda
 
-`Topologia` monta o WebAPI duas vezes (`SoLancamentos`, `SoConsolidado`) e o BackgroundServer, como o compose. PostgreSQL e Kafka 4 (KRaft) em Testcontainers, um de cada por assembly. A projeção é eventual, então as consultas esperam até 40 s pelo saldo (`EsperarConsolidadoAsync`). Precisa de Docker; leva cerca de 35 s.
+`Topologia` sobe os dois serviços autônomos (`LancamentosApiFactory`, `ConsolidadoApiFactory`), cada um com o seu worker embutido (publicador do outbox e consumidor). PostgreSQL e Kafka 4 (KRaft) em Testcontainers, um de cada por assembly. A projeção é eventual, então as consultas esperam até 40 s pelo saldo (`EsperarConsolidadoAsync`). Precisa de Docker; leva cerca de 35 s.

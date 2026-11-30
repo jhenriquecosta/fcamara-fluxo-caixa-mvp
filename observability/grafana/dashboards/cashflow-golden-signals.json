@@ -68,7 +68,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (service) (rate(http_server_request_duration_seconds_count{service=~\"$service\", http_response_status_code=~\"5..\"}[5m])) / sum by (service) (rate(http_server_request_duration_seconds_count{service=~\"$service\"}[5m]))",
+          "expr": "(sum by (service) (rate(http_server_request_duration_seconds_count{service=~\"$service\", http_response_status_code=~\"5..\"}[5m])) / sum by (service) (rate(http_server_request_duration_seconds_count{service=~\"$service\"}[5m]))) or (sum by (service) (rate(http_server_request_duration_seconds_count{service=~\"$service\"}[5m])) * 0)",
           "legendFormat": "{{service}}"
         }
       ],
@@ -209,7 +209,7 @@
       },
       "targets": [
         {
-          "expr": "sum(increase(cashflow_dlt_events_total[5m]))",
+          "expr": "sum(increase(cashflow_dlt_events_total[5m])) or vector(0)",
           "legendFormat": "DLT"
         }
       ],
