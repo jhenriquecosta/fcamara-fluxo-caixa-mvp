@@ -56,7 +56,7 @@ Cada serviço organiza o código em pastas com papel único — `Domain` (regras
 **Positivas**
 - O requisito de falha isolada passa a ser topológico: processo, banco e worker separados por serviço. Provado no E2E (`Lancamentos_segue_aceitando_com_o_consolidado_fora...`) e na stack real.
 - O caminho de um lançamento cabe numa leitura: endpoint → `RegistrarLancamentoUseCase` → transação (lançamento + outbox + resposta idempotente) → `OutboxPublisherWorker` → Kafka → `LancamentoEventConsumerWorker` → `ProjetarMovimentoUseCase`.
-- Subida padrão com 4 containers em vez de 11; a suíte completa (102 testes) roda em ~35 s com Testcontainers.
+- Subida padrão com 4 containers em vez de 11; a suíte completa (107 testes) roda em ~35 s com Testcontainers.
 - O mapeamento para a AWS fica direto: dois serviços ECS Fargate, um MSK, um RDS com dois bancos lógicos.
 
 **Negativas / trade-offs assumidos**

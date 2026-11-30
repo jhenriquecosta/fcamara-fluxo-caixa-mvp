@@ -23,6 +23,10 @@ public sealed class ConsolidadoMetrics
             unit: "{message}", description: "Lag do consumidor");
         _deadLetterEvents = meter.CreateCounter<long>("cashflow.dlt.events",
             description: "Eventos enviados à DLT");
+        // A série nasce em zero: o alerta usa increase(), que precisa de uma amostra anterior ao primeiro
+        // desvio. Sem isto, a série surge já valendo 1, o aumento medido é zero e o primeiro evento na DLT
+        // passa sem alerta.
+        _deadLetterEvents.Add(0);
         _eventosProjetados = meter.CreateCounter<long>("cashflow.consolidado.eventos",
             description: "Eventos consumidos por resultado da projeção");
     }

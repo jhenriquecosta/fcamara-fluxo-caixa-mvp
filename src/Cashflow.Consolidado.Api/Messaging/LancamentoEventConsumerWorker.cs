@@ -163,12 +163,21 @@ public sealed class LancamentoEventConsumerWorker(
         {
             var watermark = consumer.QueryWatermarkOffsets(consumida.TopicPartition, PrazoDoBroker);
             var commitado = consumer.Committed([consumida.TopicPartition], PrazoDoBroker).FirstOrDefault();
-            var lag = watermark.High.Value - (commitado?.Offset.Value ?? watermark.Low.Value);
-            metrics.RegistrarLag(Math.Max(0, lag));
+            metrics.RegistrarLag(CalcularLag(watermark.High.Value, watermark.Low.Value,
+                commitado?.Offset.Value ?? Offset.Unset.Value));
         }
         catch (KafkaException)
         {
             // sem a métrica o consumo continua
         }
     }
+
+    /// <summary>
+    /// Quantas mensagens faltam consumir na partição: do offset commitado até o <paramref name="high"/> watermark.
+    /// Sem offset commitado, o Kafka devolve um valor especial negativo (<c>Offset.Unset</c>, −1001), e a conta
+    /// parte do <paramref name="low"/> watermark — subtrair o valor especial inflaria o lag em ~1000 e dispararia
+    /// o alerta de consumidor atrasado sem atraso nenhum.
+    /// </summary>
+    internal static long CalcularLag(long high, long low, long commitado) =>
+        Math.Max(0, high - (commitado >= 0 ? commitado : low));
 }
