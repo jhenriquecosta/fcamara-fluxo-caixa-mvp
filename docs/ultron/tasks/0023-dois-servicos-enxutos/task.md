@@ -2,7 +2,7 @@
 
 tipo: refactor
 branch: refactor/0023-dois-servicos-enxutos
-publicacao: pendente
+publicacao: https://github.com/jhenriquecosta/fcamara-fluxo-caixa-mvp/pull/56
 estado: concluído
 worktree: .claude/worktrees/refactor-0023-dois-servicos-enxutos
 responsavel: jhenriquecosta@hotmail.com
