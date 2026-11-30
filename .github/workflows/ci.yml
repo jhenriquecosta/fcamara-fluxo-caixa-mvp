@@ -1,7 +1,7 @@
 name: CI
 
-# Build, formatação e a suíte completa (unidade, integração, ponta a ponta e
-# ArchTests) em todo PR e push contra as branches de vida longa.
+# Build, formatação, a topologia do compose e a suíte completa (unidade, integração,
+# ponta a ponta e ArchTests) em todo PR e push contra as branches de vida longa.
 # Integração e ponta a ponta sobem Postgres e Kafka via Testcontainers, que usa
 # o Docker já disponível no runner ubuntu.
 
@@ -41,6 +41,13 @@ jobs:
 
       - name: Format
         run: dotnet format Cashflow.slnx --verify-no-changes --no-restore
+
+      - name: Compose
+        # O perfil padrão sobe só os 4 essenciais; o de observabilidade soma ELK e Prometheus/Grafana (ADR-0014).
+        run: |
+          docker compose config -q
+          docker compose --profile observability config -q
+          test "$(docker compose config --services | sort | tr '\n' ' ')" = "consolidado-api kafka lancamentos-api postgres "
 
       - name: Test
         run: dotnet test --solution Cashflow.slnx --no-build -c Release

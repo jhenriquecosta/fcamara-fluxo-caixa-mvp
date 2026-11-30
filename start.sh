@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # ── ULTRON PREVIEW · manifesto do projeto ──
-# servicos: lancamentos-api(8080) consolidado-api(8081) background-server(8082) web(8090)
-#           postgres kafka elasticsearch(9200) kibana(5601) prometheus(9090) grafana(3000)
-# compose: compose.yaml · solução: Cashflow.slnx · terminal: src/Cashflow.Terminal
+# servicos: lancamentos-api(8080) consolidado-api(8081) postgres kafka
+#           com --observability: elasticsearch(9200) kibana(5601) prometheus(9090) grafana(3000)
+# compose: compose.yaml · solução: Cashflow.slnx
 # ── descreve o que este script espera encontrar; mantenha-o verdadeiro ──
 #
-# ./start.sh                  → up (padrão): pré-requisitos, suíte, stack, saúde, ELK, painel
-# ./start.sh up [--sem-testes] → sobe a stack; --sem-testes pula a suíte
-# ./start.sh test             → roda a suíte e mostra cada teste ao passar
-# ./start.sh load             → a prova de carga do RNF-2 (k6 no container; sobe a stack se preciso)
-# ./start.sh demo             → o roteiro narrado no terminal; sobe a stack se preciso (RF3)
-# ./start.sh terminal         → a UI de terminal; sobe a stack se preciso (RF4/RF5)
-# ./start.sh status           → o estado da stack e a saúde de cada serviço
-# ./start.sh logs [serviço]   → os logs do compose (segue)
-# ./start.sh down [--volumes] → derruba a stack; volumes só com a flag explícita
+# ./start.sh                                → up (padrão): pré-requisitos, suíte, stack, saúde, painel
+# ./start.sh up [--sem-testes] [--observability]
+#                                           → sobe os 4 containers essenciais; --observability soma ELK e Prometheus/Grafana
+# ./start.sh test                           → roda a suíte e mostra cada teste ao passar
+# ./start.sh load                           → a prova de carga do RNF-2 (k6 no container; sobe a stack se preciso)
+# ./start.sh demo                           → o roteiro narrado em curl: lançar → consolidado → estorno → idempotência
+# ./start.sh status                         → o estado da stack e a saúde de cada serviço
+# ./start.sh logs [serviço]                 → os logs do compose (segue)
+# ./start.sh down [--volumes]               → derruba a stack; volumes só com a flag explícita
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -24,18 +24,42 @@ falha()  { printf '%s✘%s %s\n' "$VERMELHO" "$ZERO" "$*"; }
 aviso()  { printf '%s!%s %s\n' "$AMARELO" "$ZERO" "$*"; }
 titulo() { printf '\n%s%s%s\n' "$NEGRITO" "$*" "$ZERO"; }
 
-# nome da rede/serviço → URL de saúde vista do host
-URLS_SAUDE=(
-  "lancamentos-api|http://localhost:8080/health"
-  "consolidado-api|http://localhost:8081/health"
-  "background-server|http://localhost:8082/health"
-  "web|http://localhost:8090/health"
+# As portas do host podem mudar quando 8080/8081 já estão em uso: LANCAMENTOS_PORT=18080 ./start.sh up
+LANCAMENTOS_PORT="${LANCAMENTOS_PORT:-8080}"; CONSOLIDADO_PORT="${CONSOLIDADO_PORT:-8081}"
+export LANCAMENTOS_PORT CONSOLIDADO_PORT
+LANCAMENTOS_URL="http://localhost:$LANCAMENTOS_PORT"; CONSOLIDADO_URL="http://localhost:$CONSOLIDADO_PORT"
+
+# nome do serviço → URL de saúde vista do host
+URLS_ESSENCIAIS=(
+  "lancamentos-api|$LANCAMENTOS_URL/health/ready"
+  "consolidado-api|$CONSOLIDADO_URL/health/ready"
+)
+URLS_OBSERVABILIDADE=(
   "prometheus|http://localhost:9090/-/healthy"
   "elasticsearch|http://localhost:9200/_cluster/health"
   "kibana|http://localhost:5601/api/status"
   "grafana|http://localhost:3000/api/health"
 )
-PORTAS=(8080 8081 8082 8090 3000 5601 9090 9200)
+PORTAS_ESSENCIAIS=("$LANCAMENTOS_PORT" "$CONSOLIDADO_PORT")
+PORTAS_OBSERVABILIDADE=(3000 5601 9090 9200)
+
+# O profile de observabilidade vale para tudo que o compose fizer nesta execução.
+OBSERVABILIDADE=0
+observabilidade_no_ar() {
+  [[ -n "$(docker compose --profile observability ps --status running -q prometheus 2>/dev/null)" ]]
+}
+compose() {
+  if ((OBSERVABILIDADE)); then
+    CASHFLOW_ELASTICSEARCH_URL=http://elasticsearch:9200 docker compose --profile observability "$@"
+  else
+    docker compose "$@"
+  fi
+}
+urls_saude() {
+  printf '%s\n' "${URLS_ESSENCIAIS[@]}"
+  ((OBSERVABILIDADE)) && printf '%s\n' "${URLS_OBSERVABILIDADE[@]}"
+  return 0
+}
 
 # A versão do k6 fica fixa: a prova do RNF-2 precisa rodar igual na máquina de quem avalia.
 K6_IMAGEM="grafana/k6:2.4.0"
@@ -63,12 +87,14 @@ pre_requisitos() {
     return 0
   fi
   local ocupadas=()
-  for porta in "${PORTAS[@]}"; do porta_ocupada "$porta" && ocupadas+=("$porta"); done
+  local portas=("${PORTAS_ESSENCIAIS[@]}")
+  ((OBSERVABILIDADE)) && portas+=("${PORTAS_OBSERVABILIDADE[@]}")
+  for porta in "${portas[@]}"; do porta_ocupada "$porta" && ocupadas+=("$porta"); done
   if ((${#ocupadas[@]})); then
     falha "porta(s) já em uso: ${ocupadas[*]} — libere-as ou rode ./start.sh down"
     exit 1
   fi
-  ok "portas ${PORTAS[*]} livres"
+  ok "portas ${portas[*]} livres"
 }
 
 roda_suite() {
@@ -125,14 +151,15 @@ listar_projetos_de_teste() {
 
 sobe_stack() {
   titulo "Stack"
-  docker compose up -d --build
-  ok "containers criados"
+  compose up -d --build
+  if ((OBSERVABILIDADE)); then ok "containers criados (essenciais + observabilidade)"; else ok "containers criados (postgres, kafka, lancamentos-api, consolidado-api)"; fi
 }
 
 espera_saude() {
   titulo "Saúde"
   local prazo=240 inicio=$SECONDS
-  for entrada in "${URLS_SAUDE[@]}"; do
+  local entrada
+  while IFS= read -r entrada; do
     local nome="${entrada%%|*}" url="${entrada#*|}"
     local no_ar=0
     while ((SECONDS - inicio < prazo)); do
@@ -140,7 +167,7 @@ espera_saude() {
       sleep 2
     done
     if ((no_ar)); then ok "$nome  ($url)"; else falha "$nome não respondeu em ${prazo}s — veja ./start.sh logs $nome"; exit 1; fi
-  done
+  done < <(urls_saude)
   ok "todos os serviços responderam"
 }
 
@@ -152,23 +179,24 @@ aplica_elk() {
 
 painel() {
   titulo "No ar"
+  printf '  Lançamentos API    %s   /scalar · /openapi/v1.json · /metrics · /health/ready\n' "$LANCAMENTOS_URL"
+  printf '  Consolidado API    %s   /scalar · /openapi/v1.json · /metrics · /health/ready\n' "$CONSOLIDADO_URL"
+  if ((OBSERVABILIDADE)); then
+    cat <<'FIM'
+  Kibana (logs)      http://localhost:5601
+  Grafana (métricas) http://localhost:3000   (admin/admin)
+  Prometheus         http://localhost:9090
+  Elasticsearch      http://localhost:9200
+FIM
+  else
+    printf '  Observabilidade    desligada — ./start.sh up --sem-testes --observability soma ELK e Prometheus/Grafana\n'
+  fi
   cat <<'FIM'
-  Frontend          http://localhost:8090   operador / Operador@123
-                                            consulta / Consulta@123
-                                            loja2    / Loja2@123
-  Lançamentos API   http://localhost:8080
-  Consolidado API   http://localhost:8081
-  Background        http://localhost:8082   (outbox e consumidor)
-  Kibana (logs)     http://localhost:5601
-  Grafana (métricas) http://localhost:3000  (admin/admin)
-  Prometheus        http://localhost:9090
-  Elasticsearch     http://localhost:9200
 
   Próximos comandos:
     ./start.sh demo      o roteiro narrado (lançar → consolidado → estorno → idempotência)
-    ./start.sh terminal  a UI de terminal (menu por perfil)
     ./start.sh status    o estado e a saúde de cada serviço
-    ./start.sh logs web  os logs de um serviço (sem argumento: todos)
+    ./start.sh logs consolidado-api   os logs de um serviço (sem argumento: todos)
     ./start.sh down      derruba a stack (volumes só com --volumes)
 FIM
 }
@@ -178,6 +206,7 @@ comando_up() {
   for arg in "$@"; do
     case "$arg" in
       --sem-testes) sem_testes=1 ;;
+      --observability) OBSERVABILIDADE=1 ;;
       *) falha "opção desconhecida para up: $arg"; exit 2 ;;
     esac
   done
@@ -185,16 +214,17 @@ comando_up() {
   ((sem_testes)) || roda_suite
   sobe_stack
   espera_saude
-  aplica_elk
+  ((OBSERVABILIDADE)) && aplica_elk
   painel
 }
 
 comando_status() {
+  observabilidade_no_ar && OBSERVABILIDADE=1
   titulo "Containers"
-  docker compose ps
+  compose ps
   if ! stack_no_ar; then
     local respondendo=0
-    for entrada in "${URLS_SAUDE[@]}"; do
+    for entrada in "${URLS_ESSENCIAIS[@]}"; do
       if curl -fsS -o /dev/null --max-time 2 "${entrada#*|}" 2>/dev/null; then respondendo=1; break; fi
     done
     if ((respondendo)); then
@@ -202,15 +232,15 @@ comando_status() {
     fi
   fi
   titulo "Saúde"
-  local fora=0
-  for entrada in "${URLS_SAUDE[@]}"; do
+  local fora=0 entrada
+  while IFS= read -r entrada; do
     local nome="${entrada%%|*}" url="${entrada#*|}"
     if curl -fsS -o /dev/null --max-time 3 "$url" 2>/dev/null; then ok "$nome"; else falha "$nome  ($url)"; fora=1; fi
-  done
+  done < <(urls_saude)
   ((fora)) && return 1 || return 0
 }
 
-# A stack é requisito do terminal e da demo; quem quer ver o produto não deveria
+# A stack é requisito da demo e da carga; quem quer ver o produto não deveria
 # precisar lembrar do up. Sobe pelo mesmo caminho do up, sem a suíte.
 garante_stack() {
   if stack_no_ar; then
@@ -220,14 +250,71 @@ garante_stack() {
   comando_up --sem-testes
 }
 
-comando_demo() {
-  garante_stack
-  dotnet run --project src/Cashflow.Terminal -- demo
+# Um campo de um JSON plano, sem depender de jq.
+campo() { sed -n "s/.*\"$1\":\"\{0,1\}\([^\",}]*\).*/\1/p" | head -n1; }
+
+passo() { printf '\n%s▸ %s%s\n' "$NEGRITO" "$*" "$ZERO"; }
+
+chamar() { # método url token [corpo] [idempotency-key] → imprime "status corpo"
+  local metodo="$1" url="$2" token="$3" corpo="${4:-}" chave="${5:-}"
+  local args=(-sS -X "$metodo" "$url" -H "Authorization: Bearer $token" -w '\n%{http_code}')
+  [[ -n "$corpo" ]] && args+=(-H 'Content-Type: application/json' -d "$corpo")
+  [[ -n "$chave" ]] && args+=(-H "Idempotency-Key: $chave")
+  local saida; saida="$(curl "${args[@]}")"
+  RESPOSTA="${saida%$'\n'*}"; STATUS="${saida##*$'\n'}"
+  printf '  %s %s → %s\n  %s\n' "$metodo" "${url#http://localhost:*/}" "$STATUS" "$RESPOSTA"
 }
 
-comando_terminal() {
+esperar_consolidado() { # token dia saldoDiaEsperado
+  local limite=$((SECONDS + 30)) saldo=""
+  while ((SECONDS < limite)); do
+    saldo="$(curl -sS "$CONSOLIDADO_URL/api/v1/consolidado/$2" -H "Authorization: Bearer $1" | campo saldoDia)"
+    [[ "$saldo" == "$3" ]] && break
+    sleep 1
+  done
+  chamar GET "$CONSOLIDADO_URL/api/v1/consolidado/$2" "$1"
+  [[ "$saldo" == "$3" ]]
+}
+
+comando_demo() {
   garante_stack
-  dotnet run --project src/Cashflow.Terminal
+  titulo "Demo — o caminho de um lançamento até o consolidado"
+  local comerciante token dia chave id
+  comerciante="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || uuidgen)"
+  token="$(curl -sS -X POST $LANCAMENTOS_URL/dev/token -H 'Content-Type: application/json' \
+    -d "{\"comercianteId\":\"$comerciante\"}" | campo token)"
+  [[ -n "$token" ]] || { falha "não obtive token em /dev/token (a stack está em Development?)"; exit 1; }
+  ok "token de desenvolvimento para o comerciante $comerciante"
+
+  passo "1. Crédito de 150,00 (Idempotency-Key nova) → 201"
+  chave="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || uuidgen)"
+  chamar POST $LANCAMENTOS_URL/api/v1/lancamentos "$token" '{"valor":150.00,"tipo":"credito","descricao":"venda balcão"}' "$chave"
+  id="$(printf '%s' "$RESPOSTA" | campo id)"; dia="$(printf '%s' "$RESPOSTA" | campo data)"
+
+  passo "2. A mesma requisição de novo → a resposta original (201, mesmo id), sem gravar outro"
+  chamar POST $LANCAMENTOS_URL/api/v1/lancamentos "$token" '{"valor":150.00,"tipo":"credito","descricao":"venda balcão"}' "$chave"
+
+  passo "3. A mesma chave com outro corpo → 422"
+  chamar POST $LANCAMENTOS_URL/api/v1/lancamentos "$token" '{"valor":999.00,"tipo":"credito"}' "$chave"
+
+  passo "4. Débito de 40,00 → 201"
+  chamar POST $LANCAMENTOS_URL/api/v1/lancamentos "$token" '{"valor":40.00,"tipo":"debito","descricao":"fornecedor"}' \
+    "$(cat /proc/sys/kernel/random/uuid 2>/dev/null || uuidgen)"
+
+  passo "5. Consolidado de $dia (outbox → Kafka → projeção): saldoDia 110"
+  esperar_consolidado "$token" "$dia" "110.00" || aviso "a projeção ainda não chegou a 110 — veja ./start.sh logs consolidado-api"
+
+  passo "6. Estorno do crédito: contra-lançamento imutável → 201"
+  chamar POST "$LANCAMENTOS_URL/api/v1/lancamentos/$id/estornos" "$token" "" "$(cat /proc/sys/kernel/random/uuid 2>/dev/null || uuidgen)"
+
+  passo "7. Segundo estorno do mesmo lançamento → 409"
+  chamar POST "$LANCAMENTOS_URL/api/v1/lancamentos/$id/estornos" "$token" "" "$(cat /proc/sys/kernel/random/uuid 2>/dev/null || uuidgen)"
+
+  passo "8. Consolidado após o estorno: saldoDia -40"
+  esperar_consolidado "$token" "$dia" "-40.00" || aviso "a projeção ainda não chegou a -40 — veja ./start.sh logs consolidado-api"
+
+  printf '\n'
+  ok "demo concluída — derrube o consolidado (docker compose stop consolidado-api) e lance de novo: Lançamentos segue 201"
 }
 
 comando_load() {
@@ -256,9 +343,9 @@ comando_down() {
   titulo "Derrubando"
   if ((volumes)); then
     aviso "com --volumes os dados do PostgreSQL e do Kafka são apagados"
-    docker compose down --remove-orphans --volumes
+    docker compose --profile observability down --remove-orphans --volumes
   else
-    docker compose down --remove-orphans
+    docker compose --profile observability down --remove-orphans
   fi
   ok "stack derrubada"
 }
@@ -268,16 +355,15 @@ case "${1:-up}" in
   test)     comando_test ;;
   load)     comando_load ;;
   demo)     comando_demo ;;
-  terminal) comando_terminal ;;
   status)   comando_status ;;
-  logs)     shift; docker compose logs -f --tail=200 "$@" ;;
+  logs)     shift; docker compose --profile observability logs -f --tail=200 "$@" ;;
   down)     shift; comando_down "$@" ;;
   -h|--help|help)
-    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
     ;;
   *)
     falha "comando desconhecido: $1"
-    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac

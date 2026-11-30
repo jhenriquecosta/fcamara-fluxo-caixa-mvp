@@ -15,7 +15,7 @@ Com a versão completa do `ModularMonolith` (`Practical.CleanArchitecture`, Blaz
 ## Critérios de Aceitação
 
 - [ ] Solução enxuta em `Cashflow.slnx` contendo apenas `Cashflow.Contracts`, `Cashflow.ServiceDefaults`, `Cashflow.Lancamentos.Api` e `Cashflow.Consolidado.Api` em `src/` (remoção de Blazor, Terminal, Dispatcher/Decorators, Domain/Application artificiais, BackgroundServer compartilhado e Migrator separado)
-- [ ] Garantias funcionais de Lançamentos intactas: registro, validação, idempotência (`201`/`200`/`422`/`409`), estorno por contra-lançamento imutável (`201`/`404`/`409`/`422`), Transactional Outbox na mesma transação SQL e worker próprio publicando no Kafka
+- [ ] Garantias funcionais de Lançamentos intactas: registro, validação, idempotência (`201` com replay da resposta original, `422` e `409` — ADR-0004), estorno por contra-lançamento imutável (`201`/`404`/`409`/`422`), Transactional Outbox na mesma transação SQL e worker próprio publicando no Kafka
 - [ ] Garantias funcionais de Consolidado intactas: consumo idempotente (`evento_processado`), retry com envio para DLT, cálculo O(1) (`saldoAnterior`, `saldoDia`, `saldoAcumulado`) com propagação para dias posteriores e leitura isolada sem acionar Lançamentos
 - [ ] Segurança, saúde e contratos intactos: estratégia dupla de JWT (`Auth:Authority` OIDC/JWKS e chave local + `/dev/token`), escopos `lancamentos.write` e `consolidado.read`, `/health/live`, `/health/ready`, `/metrics` e `/openapi/v1.json`
 - [ ] `compose.yaml` padrão subindo apenas os 4 containers essenciais (`postgres`, `kafka`, `lancamentos-api`, `consolidado-api`), com ELK e Prometheus/Grafana isolados em `--profile observability`, além de `start.sh` e `ci.yml` atualizados
