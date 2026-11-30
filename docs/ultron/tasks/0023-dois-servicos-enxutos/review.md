@@ -23,7 +23,7 @@ Nenhum.
 
 | # | Achado | Artefato | Arquivo/linha |
 |---|--------|----------|---------------|
-| 1 | O publicador do outbox não registra em log cada evento publicado (`event_id`, `comerciante_hash`, resultado); só há log de início, de falha e a métrica `cashflow_outbox_published`. A lacuna já existia na versão anterior (`LancamentoOutBoxEventPublisher` também não logava) e foi preservada, não introduzida. | `docs/ultron/agents/logging.md` — "Eventos que sempre devem ser logados: Evento publicado pelo outbox e evento consumido: `event_id`, `comerciante_hash`, resultado" | `src/Cashflow.Lancamentos.Api/Outbox/OutboxPublisherWorker.cs:84` |
+| 1 | O publicador do outbox não registra em log cada evento publicado (`event_id`, `comerciante_hash`, resultado); só há log de início, de falha e a métrica `cashflow_outbox_published`. A lacuna já existia na versão anterior (`LancamentoOutBoxEventPublisher` também não logava) e foi preservada, não introduzida. | `docs/ultron/agents/logging.md` — "Eventos que sempre devem ser logados: Evento publicado pelo outbox e evento consumido: `event_id`, `comerciante_hash`, resultado" | `src/Cashflow.Lancamentos.Api/Outbox/OutboxPublisherWorker.cs:90` |
 
 ---
 
