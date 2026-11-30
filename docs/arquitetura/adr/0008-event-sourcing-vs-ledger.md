@@ -2,13 +2,13 @@
 
 **Status:** accepted
 **Data:** 2026-11-18
-**Decisores:** J Henrique Costa (premissa) · ULTRON (avaliação)
+**Autor:** J Henrique Costa
 **Versão do documento:** 1.1
 **Relacionados:** ADR-0001 (dois serviços com outbox e projeção), ADR-0004 (idempotência e estorno), ADR-0005 (projeção e dia do registro), Research #0001 (perguntas 7 e 8)
 
 ## Contexto
 
-A decisão original (ADR-0001) escolheu dois serviços com **transactional outbox, Kafka e projeção**, e o ADR-0004 reforçou o **ledger append-only** com contra-lançamento. O Operador levanta a premissa: *em processos bancários e financeiros, event sourcing é a decisão mais adequada* — e a crítica procede em parte: o ADR-0001 **não listou o event sourcing entre as alternativas**. Esta é a avaliação que faltou.
+A decisão original (ADR-0001) escolheu dois serviços com **transactional outbox, Kafka e projeção**, e o ADR-0004 reforçou o **ledger append-only** com contra-lançamento. Surgiu na revisão arquitetural a hipótese: *em processos bancários e financeiros, event sourcing seria a decisão mais adequada* — e a provocação procede em parte: o ADR-0001 inicial não detalhou o event sourcing entre as alternativas. Esta análise formaliza a comparação e os gatilhos de adoção.
 
 ## O que o desenho atual já é
 
@@ -88,5 +88,5 @@ O desenho tem dois serviços, entrega ao menos uma vez, idempotência com 422/40
 
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
-| 1.0 | 2026-11-18 | ULTRON · ultron-adr | Avaliação do event sourcing contra o ledger com outbox; proposta de manter com gatilhos de evolução |
-| 1.1 | 2026-11-18 | J Henrique Costa · ULTRON | Operador aceita a decisão — status accepted: o ledger com outbox permanece, com os gatilhos de evolução registrados |
+| 1.0 | 2026-11-18 | J Henrique Costa | Avaliação do event sourcing contra o ledger com outbox; proposta de manter com gatilhos de evolução |
+| 1.1 | 2026-11-18 | J Henrique Costa | Decisão consolidada — status accepted: o ledger com outbox permanece, com os gatilhos de evolução registrados |

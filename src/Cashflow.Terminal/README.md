@@ -24,4 +24,4 @@ Só o contrato HTTP: referencia `Cashflow.Blazor.Modules` e o Spectre.Console; u
 
 ## Decisões
 
-- [ADR-0011](../../docs/ultron/agents/adr/0011-superficie-de-demonstracao.md): um cliente, duas UIs e o `start.sh`.
+- [ADR-0011](../../docs/arquitetura/adr/0011-superficie-de-demonstracao.md): um cliente, duas UIs e o `start.sh`.

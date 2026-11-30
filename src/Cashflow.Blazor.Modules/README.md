@@ -27,5 +27,5 @@ Só o contrato HTTP: não referencia `Cashflow.Modules.*`, `Domain`, `Applicatio
 
 ## Decisões
 
-- [ADR-0010](../../docs/ultron/agents/adr/0010-frontend-blazor-bff.md): o frontend como cliente, com o token no servidor.
-- [ADR-0011](../../docs/ultron/agents/adr/0011-superficie-de-demonstracao.md): um cliente, duas UIs.
+- [ADR-0010](../../docs/arquitetura/adr/0010-frontend-blazor-bff.md): o frontend como cliente, com o token no servidor.
+- [ADR-0011](../../docs/arquitetura/adr/0011-superficie-de-demonstracao.md): um cliente, duas UIs.

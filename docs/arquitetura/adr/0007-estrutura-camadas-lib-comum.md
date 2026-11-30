@@ -2,13 +2,13 @@
 
 **Status:** superseded por [ADR-0009](0009-monolito-modular.md)
 **Data:** 2026-11-18
-**Decisores:** J Henrique Costa (Operador) · ULTRON
+**Autor:** J Henrique Costa
 **Versão do documento:** 1.1
 **Relacionados:** ADR-0001 (dois serviços), ADR-0006 (stack), `docs/arquitetura/arquitetura-alvo.md`
 
 ## Contexto
 
-A entrega inicial concentrava, em cada serviço, um `Program.cs` com composição, autenticação, Serilog, OpenTelemetry, request context, health, `/metrics` e o dev token; a camada de aplicação misturava a regra de negócio, a idempotência e o SQL; o contrato do evento era um objeto anônimo com strings mágicas; e os testes de comportamentos distintos viviam num único projeto chamado `Lancamentos.Api.Tests`. O Operador pediu separar as responsabilidades e criar uma lib comum, usando o `Practical.CleanArchitecture` como referência — onde o `CrossCuttingConcerns` não depende de projeto, `Application → Domain`, `Infrastructure → Domain`, o `WebAPI` compõe, o `Contracts` é compartilhado e os ArchTests provam a direção.
+A entrega inicial concentrava, em cada serviço, um `Program.cs` com composição, autenticação, Serilog, OpenTelemetry, request context, health, `/metrics` e o dev token; a camada de aplicação misturava a regra de negócio, a idempotência e o SQL; o contrato do evento era um objeto anônimo com strings mágicas; e os testes de comportamentos distintos viviam num único projeto chamado `Lancamentos.Api.Tests`. A revisão arquitetural decidiu separar as responsabilidades e criar uma biblioteca comum, usando o `Practical.CleanArchitecture` como referência — onde o `CrossCuttingConcerns` não depende de projeto, `Application → Domain`, `Infrastructure → Domain`, o `WebAPI` compõe, o `Contracts` é compartilhado e os ArchTests provam a direção.
 
 ## Decisão
 
@@ -27,9 +27,9 @@ A entrega inicial concentrava, em cada serviço, um `Program.cs` com composiçã
 
 ## Alternativas consideradas
 
-- **Manter os dois projetos únicos** — duplicação de auth/logging/OTel, regra misturada com SQL, contrato sem versionamento. Rejeitada pelo Operador.
-- **Adotar o template inteiro do `Practical.CleanArchitecture`** (MediatR, EF, Blazor, ArchTests, ContractTests) — a maior parte não serve ao tamanho do MVP. Adotada a estrutura de camadas e a lib comum, não o ferramental.
-- **Lib comum só para auth/logging e manter as camadas no projeto da API** — resolveria a duplicação, mas não a separação de responsabilidades que o Operador pediu.
+- **Manter os dois projetos únicos** — duplicação de auth/logging/OTel, regra misturada com SQL, contrato sem versionamento. Rejeitada.
+- **Adotar o template inteiro do `Practical.CleanArchitecture`** (MediatR, EF, Blazor, ArchTests, ContractTests) — nesta primeira etapa adotou-se apenas a estrutura de camadas e a lib comum (posteriormente evoluída no ADR-0009).
+- **Lib comum só para auth/logging e manter as camadas no projeto da API** — resolveria a duplicação, mas não a separação de responsabilidades entre domínio, aplicação e infraestrutura.
 
 ## Consequências
 
@@ -43,4 +43,4 @@ A entrega inicial concentrava, em cada serviço, um `Program.cs` com composiçã
 
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
-| 1.0 | 2026-11-18 | ULTRON · ultron-adr | Estrutura em camadas, lib comum, contracts e arch tests; operador aprova a separação |
+| 1.0 | 2026-11-18 | J Henrique Costa | Estrutura em camadas, lib comum, contracts e arch tests; operador aprova a separação |

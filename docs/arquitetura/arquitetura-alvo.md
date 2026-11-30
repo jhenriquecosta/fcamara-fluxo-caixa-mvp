@@ -1,90 +1,86 @@
-# Arquitetura-alvo — fluxo de caixa
+# Arquitetura da Solução — Modelo C4 e Arquitetura-Alvo AWS
 
-O desenho-base é o [ADR-010](../requisitos/Arquietura-solucao-v2.png), código impresso no próprio diagrama do enunciado — não é o [ADR-0010](../ultron/agents/adr/0010-frontend-blazor-bff.md) da série local, que trata do frontend. Este documento registra a leitura em texto: o contexto, os containers, o fluxo de dados, o modelo de consistência e como cada requisito não funcional é atendido. As decisões estão nos [ADRs](../ultron/agents/adr/), aceitos em 18/11/2026.
+**Autor:** J Henrique Costa · **Governança relacionada:** [Arquitetura de Negócio (L1/L2)](../negocio/README.md) · [Requisitos (PRD)](../requisitos/requisitos.md) · [ADRs 0001–0013](adr/README.md)
 
-## Contexto
+Este documento apresenta o desenho completo da solução de **Fluxo de Caixa Diário** em múltiplos níveis de abstração (**Modelo C4 — Níveis 1, 2 e 3**) e a **Arquitetura-Alvo na AWS**, demonstrando como o desacoplamento orientado a eventos atende simultaneamente ao isolamento de falhas na escrita (**RNF-1**) e à escala de leitura no consolidado diário (**RNF-2: 50 req/s com perda ≤ 5%**).
 
-Um comerciante precisa registrar débitos e créditos, corrigir sem apagar o histórico e consultar o saldo diário consolidado. Os integradores (ERP, scripts) fazem o mesmo por API. O serviço de lançamentos não pode ficar indisponível quando o consolidado cai; em pico, o consolidado recebe 50 requisições por segundo com no máximo 5% de perda.
+> Todos os diagramas abaixo possuem arquivos-fonte editáveis em **Draw.io** versionados em [`docs/arquitetura/diagramas/`](diagramas/) (`c4-modelo-completo.drawio` e `arquitetura-alvo-aws.drawio`), além de imagens `.drawio.png` com XML embutido.
 
-```mermaid
-C4Context
-    title Fluxo de caixa — contexto
-    Person(comerciante, "Comerciante", "Registra movimentos e consulta o saldo diário")
-    System(fluxo, "Fluxo de caixa", "Lançamentos e consolidado diário")
-    System_Ext(erp, "ERP / scripts", "Sistemas integradores do comerciante")
-    Rel(comerciante, fluxo, "Usa", "HTTPS")
-    Rel(erp, fluxo, "Integra", "HTTPS + OAuth 2.0")
-```
+---
 
-## Containers
+## 1. C4 Nível 1 — Contexto do Sistema
 
-```mermaid
-C4Container
-    title Fluxo de caixa — containers (alvo AWS)
-    Person(comerciante, "Comerciante", "")
-    System_Ext(erp, "ERP / scripts", "")
-    System_Boundary(aws, "AWS · conta da solução") {
-        Container(alb, "ALB + WAF", "AWS", "TLS, health checks, rate limit por cliente")
-        Container(api, "Lançamentos", ".NET 10 · ECS Fargate", "Valida, grava com idempotência e outbox")
-        Container(cons, "Consolidado", ".NET 10 · ECS Fargate", "Consome, projeta e consulta")
-        ContainerQueue(kafka, "Amazon MSK", "Kafka 4 · KRaft", "cashflow.lancamentos.v1 + DLT")
-        ContainerDb(dbL, "RDS Lançamentos", "PostgreSQL Multi-AZ", "lancamento · idempotencia · outbox_event")
-        ContainerDb(dbC, "RDS Consolidado", "PostgreSQL Multi-AZ", "consolidado_diario · evento_processado")
-        Container(cognito, "Amazon Cognito", "OIDC", "pessoas e integradores")
-        Container(cw, "CloudWatch", "Logs · métricas · alarmes", "observabilidade")
-    }
-    Rel(comerciante, cognito, "Autentica", "authorization code + PKCE")
-    Rel(erp, cognito, "Autentica", "client credentials")
-    Rel(comerciante, alb, "Chama a API", "HTTPS")
-    Rel(erp, alb, "Chama a API", "HTTPS")
-    Rel(alb, api, "Roteia", "HTTPS")
-    Rel(alb, cons, "Roteia", "HTTPS")
-    Rel(api, dbL, "Grava lançamento e evento", "SQL")
-    Rel(api, kafka, "Publica evento", "outbox")
-    Rel(kafka, cons, "Entrega", "at-least-once")
-    Rel(cons, dbC, "Projeta o dia", "SQL")
-    Rel(api, cw, "Emite logs e métricas", "")
-    Rel(cons, cw, "Emite logs e métricas", "")
-```
+Posiciona o **Sistema de Fluxo de Caixa Diário** (`CAP-3`) perante seus atores humanos (Operador Financeiro e Gestor/Analista), os sistemas emissores de entradas e saídas na fronteira (`CAP-1` PDV/Adquirência e `CAP-2` Contas a Pagar/ERP), o consumidor contábil a jusante (`CAP-4.1` ERP Contábil/Conciliação) e os serviços corporativos transversais de identidade e observabilidade.
 
-Os dois bancos lógicos vivem na **mesma instância RDS Multi-AZ** no MVP (ADR-0003). A separação é lógica, não física: uma queda da instância afeta os dois serviços; o RNF-1 é atendido no nível da aplicação, e a separação física é a evolução registrada.
+![C4 Nível 1 — Diagrama de Contexto do Sistema](diagramas/c4-contexto.drawio.png)
 
-## O desenho AWS
+**Decisões visíveis no nível de contexto:**
+- **Autenticação delegada ao IdP corporativo (OIDC/OAuth 2.0):** pessoas autenticam via *Authorization Code + PKCE* e integradores via *Client Credentials*; nenhum sistema externo envia `comercianteId` no corpo — o isolamento patrimonial vem exclusivamente do token assinado.
+- **Fronteira clara de domínio:** faturamento comercial, adquirência e conciliação contábil permanecem nos sistemas especialistas; o sistema centraliza com autoridade a escrituração imutável do caixa e a posição diária consolidada.
 
-| Peça | Serviço | Papel |
+---
+
+## 2. C4 Nível 2 — Containers (Unidades de Execução e Dados)
+
+Detalha as unidades implantáveis independentes, os bancos de dados lógicos e o barramento de eventos que materializam o isolamento de falhas entre escrita e leitura.
+
+![C4 Nível 2 — Diagrama de Containers](diagramas/c4-containers.drawio.png)
+
+**Por que esta topologia resolve as forças em tensão do negócio:**
+- **Falha isolada por construção ([ADR-0001](adr/0001-dois-servicos-outbox-projecao.md)):** a **API de Lançamentos** nunca realiza chamada síncrona à **API de Consolidado Diário**. Se o Consolidado cair ou reiniciar, os lançamentos seguem sendo gravados com confirmação transacional imediata (`201 Created`).
+- **Escala assimétrica ([ADR-0005](adr/0005-projecao-consolidado.md)):** a **API de Consolidado** responde consultas de pico (50 req/s) com um único `SELECT` indexado por `(comerciante_id, data)` sobre `consolidado_diario` — complexidade **O(1)**, sem *joins* nem somatórios em tempo de leitura.
+- **Cliente Web BFF opcional ([ADR-0010](adr/0010-frontend-blazor-bff.md)):** demarcado com linha tracejada por ser uma superfície complementar de demonstração construída estritamente sobre o contrato HTTP público das APIs.
+
+---
+
+## 3. C4 Nível 3 — Componentes (Arquitetura Interna dos Módulos)
+
+Expõe a estrutura interna dos módulos `Cashflow.Modules.Lancamentos` e `Cashflow.Modules.Consolidado` sob Clean/Hexagonal Architecture ([ADR-0009](adr/0009-monolito-modular.md)), cujas regras de dependência são verificadas automaticamente por **21 testes de arquitetura (`Cashflow.ArchTests`)**.
+
+![C4 Nível 3 — Diagrama de Componentes](diagramas/c4-componentes.drawio.png)
+
+**Invariantes estruturais garantidos pelos componentes:**
+- **Mediação uniforme via `Dispatcher`:** endpoints HTTP, workers de fundo e consumidores Kafka nunca dependem de handlers concretos; despacham comandos/consultas (`ICommand`/`IQuery`) atravessando os decorators transversais `[AuditLog]` e `[DatabaseRetry]`.
+- **Contrato desacoplado (`Cashflow.Contracts`):** os dois módulos compartilham apenas o schema imutável do evento (`CashflowEvent<LancamentoEventPayload>` e `TiposDeLancamento`), sem qualquer referência cruzada entre os assemblies de domínio/repositório.
+- **Proteção contra eventos inválidos:** `MovimentoDoDia` rejeita qualquer tipo fora do contrato na construção, forçando o `KafkaReceiver` a desviar mensagens corrompidas para a `.DLT` após `1 + 3` tentativas em vez de contaminar o saldo em silêncio.
+
+---
+
+## 4. Arquitetura-Alvo na AWS
+
+Mapeia os containers da solução na infraestrutura gerenciada da AWS (`us-east-1`), distribuída em múltiplas zonas de disponibilidade (**Multi-AZ**).
+
+![Arquitetura-Alvo na AWS](diagramas/arquitetura-alvo-aws.drawio.png)
+
+| Camada | Serviço AWS | Papel arquitetural |
 |---|---|---|
-| Entrada | Route 53 + ALB + WAF | Resolução, TLS, distribuição entre AZs, regras gerenciadas e rate limit |
-| Identidade | Cognito | Pessoas (authorization code + PKCE) e integradores (client credentials) |
-| Aplicação | ECS Fargate | Duas tasks por serviço, em AZs distintas |
-| Eventos | Amazon MSK (Kafka 4, KRaft) | Tópico `cashflow.lancamentos.v1`, chave `comercianteId`, DLT com 30 dias |
-| Dados | RDS PostgreSQL Multi-AZ | Dois bancos lógicos, usuários próprios por serviço |
-| Segredos | Secrets Manager + KMS | Senhas acessadas por IAM; criptografia em repouso |
-| Observabilidade | CloudWatch | Logs JSON, métricas e alarmes |
+| **Borda e DNS** | Amazon Route 53 + AWS WAF + ALB | Resolução DNS, terminação TLS 1.3 (ACM), regras gerenciadas OWASP, *rate limiting* por cliente (`429`) e *health checks* (`/health/ready`). |
+| **Identidade** | Amazon Cognito | User Pool OIDC (*Auth Code + PKCE* para humanos e *Client Credentials* para ERPs/PDVs); validação stateless nas APIs via **JWKS** (`Auth:Authority`). |
+| **Computação** | Amazon ECS on Fargate | Tasks em sub-redes privadas em ≥ 2 AZs (mínimo 2 tasks por serviço), escaláveis horizontalmente sem estado local, com pools Npgsql dedicados. |
+| **Mensageria** | Amazon MSK (Kafka 4 · KRaft) | Cluster em 3 AZs (`RF=3`, `min.insync.replicas=2`), tópico `cashflow.lancamentos.v1` particionado por `comercianteId` + `.DLT` com retenção de 30 dias ([ADR-0002](adr/0002-kafka-kraft-barramento.md)). |
+| **Persistência** | Amazon RDS for PostgreSQL Multi-AZ | Instância Multi-AZ com dois bancos lógicos (`cashflow` e `cashflow_consolidado`) e credenciais segregadas por serviço ([ADR-0003](adr/0003-postgresql-bancos-logicos.md)). |
+| **Segurança e Rede** | Secrets Manager + KMS + NAT/Endpoints | Rotação e leitura de credenciais via *IAM Task Role* (zero segredo em imagem/código), criptografia em repouso e saída privada controlada. |
+| **Observabilidade** | Amazon CloudWatch | Ingestão de logs JSON correlacionados, métricas OpenTelemetry e alarmes acionáveis para *Outbox Age*, *Consumer Lag*, *DLT > 0* e *HTTP 5xx* ([Observabilidade](observabilidade.md)). |
 
-## O modelo de consistência
+> **Trade-off explícito de banco de dados ([ADR-0003](adr/0003-postgresql-bancos-logicos.md)):** no estágio inicial de MVP, os dois bancos lógicos residem na mesma instância RDS Multi-AZ (~US$ 269/mês), atendendo ao RNF-1 na camada de aplicação sem dobrar o custo fixo de banco. Caso o apetite de risco passe a exigir isolamento físico também contra falha catastrófica da instância gerenciada, a promoção para duas instâncias RDS exige apenas reconfiguração de *connection string* (+US$ 269/mês documentados em [`custos.md`](custos.md)).
 
-- **Escrita:** o lançamento, a chave de idempotência e o evento de outbox são gravados na mesma transação. Se algo falha, tudo reverte.
-- **Publicação:** o publicador lê os eventos pendentes com `FOR UPDATE SKIP LOCKED`, publica com `acks=all` e marca `publicado_em`. A entrega é **ao menos uma vez**.
-- **Consumo:** o consumidor valida o envelope, registra o `eventId` em `evento_processado` e aplica o valor assinado à projeção na mesma transação. Duplicata é ignorada; a falha persistente vai para a DLT após 1 + 3 tentativas (1 s, 2 s, 4 s).
-- **Leitura:** `consolidado_diario` guarda `saldo_dia` e `saldo_acumulado` por comerciante e dia. `saldo_anterior = saldo_acumulado - saldo_dia`; a leitura é O(1).
-- **Sinal:** crédito soma, débito subtrai. O estorno é um novo lançamento de tipo oposto.
-- **Dia:** o dia do lançamento é o do registro, no fuso do comerciante (`America/Sao_Paulo`), atribuído pelo servidor. Retroativo fica fora do MVP (ADR-0005).
+---
 
-## Requisitos não funcionais
+## 5. Modelo de consistência ponta a ponta
 
-| Requisito | Como o desenho atende |
-|---|---|
-| Lançamentos disponíveis com o consolidado fora | Serviços separados; a escrita não chama o consolidado; o evento espera no outbox. Provado no teste de isolamento. |
-| Consolidado a 50 req/s com ≥95% de sucesso | Leitura O(1) na projeção; escala horizontal das tasks; teste de carga na suíte. |
-| Disponibilidade e recuperação (metas propostas) | Multi-AZ no RDS e nas tasks; RPO/RTO a validar no alvo (PRD, RNF-3 a RNF-5). |
-| Consistência | Outbox transacional; consumo idempotente; 0 efeitos duplicados nos testes. |
-| Segurança | OIDC, escopos, WAF, TLS, segredos no Secrets Manager, criptografia em repouso. |
-| Observabilidade | Logs JSON com `requestId`/`traceId`; métricas de outbox, lag, DLT, 5xx. Ver [observabilidade](observabilidade.md). |
+1. **Escrita atômica:** lançamento, chave de idempotência e registro em `outbox_event` são comitados em uma única transação Npgsql; qualquer falha reverte os três.
+2. **Publicação resiliente (*at-least-once*):** o publicador drena `outbox_event` com `FOR UPDATE SKIP LOCKED` (seguro para múltiplas réplicas), publica no Kafka com `acks=all` e registra `publicado_em`.
+3. **Consumo idempotente e chegada tardia:** o consumidor insere `event_id` em `evento_processado` (`ON CONFLICT DO NOTHING`), atualiza `consolidado_diario` e propaga o efeito ao `saldo_acumulado` de dias posteriores eventualmente já abertos (ex.: virada de meia-noite ou reprocessamento de DLT), tudo na mesma transação SQL ([ADR-0005](adr/0005-projecao-consolidado.md)).
+4. **Leitura O(1):** `saldoAnterior` é derivado algebricamente de `saldoAcumulado - saldoDia`, eliminando varreduras históricas.
 
-## Decisões
+---
 
-[ADR-0001](../ultron/agents/adr/0001-dois-servicos-outbox-projecao.md) (dois serviços com outbox e projeção) · [ADR-0002](../ultron/agents/adr/0002-kafka-kraft-barramento.md) (Kafka em KRaft) · [ADR-0003](../ultron/agents/adr/0003-postgresql-bancos-logicos.md) (bancos lógicos na mesma instância) · [ADR-0004](../ultron/agents/adr/0004-idempotencia-e-estorno.md) (idempotência e estorno) · [ADR-0005](../ultron/agents/adr/0005-projecao-consolidado.md) (projeção e dia do registro) · [ADR-0006](../ultron/agents/adr/0006-stack-dotnet-10.md) (stack .NET 10).
+## 6. Mapeamento Alvo AWS ↔ Execução Local (`compose.yaml`)
 
-## O que roda no MVP
-
-O `compose.yaml` sobe PostgreSQL, Kafka 4 em KRaft, os dois serviços, ELK e Prometheus/Grafana. As migrações rodam na subida; o roteiro do demo está no [README](../../README.md). O alvo AWS não é provisionado — é desenho.
+| Capacidade de Plataforma | Ambiente Alvo (AWS — Desenho) | Ambiente Local (`compose.yaml` — Executável) |
+|---|---|---|
+| Computação dos serviços | ECS Fargate (tasks isoladas por serviço) | Containers `lancamentos-api`, `consolidado-api` e `background-server` |
+| Banco de dados | RDS PostgreSQL Multi-AZ (2 DBs lógicos) | PostgreSQL 17 (`infra/postgres/init.sql` criando os 2 DBs e usuários) |
+| Streaming de eventos | Amazon MSK (Kafka 4 KRaft) | Apache Kafka 4.0 em modo KRaft nativo (sem ZooKeeper) |
+| Identidade OIDC / JWT | Amazon Cognito + validação JWKS | Estratégia JWKS pronta (provada em teste com IdP OIDC simulado) + emissor local de desenvolvimento |
+| Logs, Métricas e Alarmes | CloudWatch Logs, Metrics, Alarms & Dashboards | Elasticsearch + Kibana + Prometheus (regras de alerta ativas) + Grafana (*Golden Signals*) |

@@ -30,5 +30,5 @@ Provado em `tests/Cashflow.ArchTests` (`Contracts_nao_depende_de_nada`). É isso
 
 ## Decisões
 
-- [ADR-0002](../../docs/ultron/agents/adr/0002-kafka-kraft-barramento.md): Kafka, partição por comerciante.
-- [ADR-0005](../../docs/ultron/agents/adr/0005-projecao-consolidado.md): a projeção idempotente pelo `eventId`.
+- [ADR-0002](../../docs/arquitetura/adr/0002-kafka-kraft-barramento.md): Kafka, partição por comerciante.
+- [ADR-0005](../../docs/arquitetura/adr/0005-projecao-consolidado.md): a projeção idempotente pelo `eventId`.

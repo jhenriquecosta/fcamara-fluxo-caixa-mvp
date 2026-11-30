@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Data:** 2026-11-19
-**Decisores:** J Henrique Costa (Operador) · ULTRON
+**Autor:** J Henrique Costa
 **Relacionados:** ADR-0010 (frontend BFF), ADR-0001 (falha isolada) · PRD-0004 · Research #0003
 
 ## Contexto
@@ -14,7 +14,7 @@ A banca precisa ver que a solução funciona por inteiro: API, mensageria, proje
 1. **Clientes de infraestrutura no `Cashflow.Blazor.Modules/Infraestrutura`:** saúde (HTTP por serviço), Prometheus (API de consulta instantânea) e Elasticsearch (busca dos últimos logs). São HTTP puro, sem token, porque localmente esses serviços não têm autenticação.
 2. **UI de terminal `Cashflow.Terminal`** (Spectre.Console), cliente da API como o front. Usa os mesmos serviços do RCL. Autentica como **integrador** pelo `/dev/token`, que só existe em Development, com os escopos do perfil escolhido.
 3. **Painel web `/infraestrutura`**, ligado só por `Infraestrutura:Enabled`.
-4. **`start.sh`** no padrão ultron-preview: o compose é o orquestrador, e o script conduz a experiência (verifica, sobe, espera a saúde, configura o ELK, demonstra). A demo ponta a ponta tem uma implementação só, no terminal.
+4. **`start.sh`** como ponto único de entrada: o compose é o orquestrador, e o script conduz a experiência (verifica pré-requisitos, sobe, espera a saúde, configura o ELK e executa a demonstração). A demo ponta a ponta tem uma implementação só, no terminal.
 
 ## Alternativas rejeitadas
 

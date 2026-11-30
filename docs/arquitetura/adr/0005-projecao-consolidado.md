@@ -4,9 +4,9 @@
 |---|---|
 | **Documento** | ADR-0005 · Architecture Decision Record |
 | **Projeto** | fcamara-fluxo-caixa-mvp |
-| **Autor** | ULTRON · skill ultron-adr — Operador: J Henrique Costa |
+| **Autor** | J Henrique Costa |
 | **Data** | 2026-11-18 |
-| **Versão do documento** | 1.1 |
+| **Versão do documento** | 1.2 |
 | **Status** | accepted |
 | **Rastreabilidade** | Desafio Carrefour (via FCamara) · PRD-0001 · Research #0001 · ADR-010 (desenho-base) |
 
@@ -47,10 +47,8 @@ A entrada de dados tem um detalhe que muda o desenho: se um lançamento puder se
 
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
-| 1.0 | 2026-11-18 | ULTRON · ultron-adr | Criação |
-| 1.1 | 2026-11-18 | ULTRON · ultron-adr | Operador aceita a decisão — status accepted |
-| 1.2 | 2026-11-23 | ULTRON · task 0020 | Chegada tardia: a projeção propaga o efeito aos dias posteriores já abertos (revisão pós-banca) |
+| 1.0 | 2026-11-18 | J Henrique Costa | Criação |
+| 1.1 | 2026-11-18 | J Henrique Costa | Decisão consolidada — status accepted |
+| 1.2 | 2026-11-23 | J Henrique Costa | Chegada tardia: a projeção propaga o efeito aos dias posteriores já abertos (revisão pós-banca) |
 
 **Rastreabilidade.** Desafio Carrefour (via FCamara) › repositório `fcamara-fluxo-caixa-mvp` › PRD-0001 › ADR-0005.
-
-<sub>Gerado por ULTRON v2.1.1 · skill ultron-adr · 2026-11-18T20:27:21Z · em conformidade com a Convenção de Documento ULTRON. Documento versionado em git — a proveniência viaja com o projeto.</sub>

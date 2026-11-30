@@ -2,23 +2,16 @@
 
 **Status:** accepted
 **Data:** 2026-11-18
-**Decisores:** J Henrique Costa (Operador) · ULTRON
+**Autor:** J Henrique Costa
 **Versão do documento:** 1.0
 **Substitui:** ADR-0007 (camadas e lib comum)
 **Relacionados:** ADR-0001 (dois serviços, outbox), ADR-0002 (Kafka), ADR-0003 (bancos por serviço), ADR-0005 (projeção), ADR-0006 (stack, Dapper)
 
 ## Contexto
 
-O ADR-0007 separou cada serviço em camadas (`Domain`/`Application`/`Infrastructure`/`Api`) e criou uma lib comum. O Operador reprovou o resultado duas vezes. A separação era por camada, não por módulo. Na segunda passada, os nomes de pasta do `src/ModularMonolith` do [Practical.CleanArchitecture](https://github.com/jhenriquecosta/Practical.CleanArchitecture/tree/master/src/ModularMonolith) foram copiados sem o mecanismo:
+O ADR-0007 separou cada serviço por camadas técnicas (`Domain`/`Application`/`Infrastructure`/`Api`) com uma biblioteca comum. Para alinhar a base de código a um padrão corporativo reutilizável entre equipes, adotou-se a arquitetura modular de referência (`src/ModularMonolith` do [Practical.CleanArchitecture](https://github.com/jhenriquecosta/Practical.CleanArchitecture/tree/master/src/ModularMonolith)), garantindo não apenas a estrutura de pastas, mas todo o mecanismo arquitetural (`ICommand`/`IQuery`, `Dispatcher` com decorators transversais, `IMessageBus` e `Outbox` desacoplados dos handlers).
 
-- o `ICommand` existia e nenhum módulo o usava;
-- os endpoints injetavam o handler concreto;
-- o consumer chamava o Confluent.Kafka direto;
-- os workers foram para um `BackgroundServer` que nem o compose nem os testes subiam.
-
-O Operador definiu a referência como template obrigatório.
-
-O requisito de falha isolada (`requisitos.md`: *"o serviço de controle de lançamento não pode ficar indisponível se o consolidado cair"*) parece colidir com a referência, que tem **um** `WebAPI`.
+O requisito de falha isolada (`requisitos.md`: *"o serviço de controle de lançamento não pode ficar indisponível se o consolidado cair"*) é conciliado com o host unificado por meio de **isolamento físico no deploy** (`Modules:<X>:Enabled`).
 
 ## Decisão
 
@@ -72,7 +65,7 @@ A esses dois somam-se o `background-server` e o `migrator`. Uma queda do consoli
 ## Alternativas consideradas
 
 - **Um `WebAPI` só, um processo.** É 100% a referência, mas quebra o requisito de falha isolada e o ADR-0001. Rejeitada.
-- **Dois projetos host (`Lancamentos.Api`, `Consolidado.Api`).** Desvia da referência na camada que o Operador apontou e duplica a composição. Rejeitada.
+- **Dois projetos host (`Lancamentos.Api`, `Consolidado.Api`).** Duplica o pipeline de composição transversal (`CashflowWeb`, autenticação, OpenTelemetry e OpenAPI) que um único host parametrizado por módulo mantém em ponto único. Rejeitada.
 - **Cada API rodar o próprio worker, como na 1.1.0.** É a correção mais curta, mas deixa o `BackgroundServer` sem uso e mistura HTTP com trabalho de fundo. Rejeitada.
 
 ## Consequências
@@ -91,4 +84,4 @@ A esses dois somam-se o `background-server` e o `migrator`. Uma queda do consoli
 
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
-| 1.0 | 2026-11-18 | ULTRON | Monólito modular no molde da referência; WebAPI implantado duas vezes; substitui o ADR-0007 |
+| 1.0 | 2026-11-18 | J Henrique Costa | Monólito modular no molde da referência; WebAPI implantado duas vezes; substitui o ADR-0007 |

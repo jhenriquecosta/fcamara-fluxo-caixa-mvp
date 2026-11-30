@@ -29,5 +29,5 @@ Provado em `tests/Cashflow.ArchTests` (`CrossCuttingConcerns_nao_conhece_nenhum_
 
 ## Decisões
 
-- [ADR-0009](../../docs/ultron/agents/adr/0009-monolito-modular.md): a estrutura modular.
+- [ADR-0009](../../docs/arquitetura/adr/0009-monolito-modular.md): a estrutura modular.
 - [`docs/ultron/agents/logging.md`](../../docs/ultron/agents/logging.md): por que comerciante e chave aparecem só como pseudônimo.

@@ -53,5 +53,5 @@ Ele só conhece o lançamento pelo `LancamentoEventPayload` do Contracts. Provad
 
 ## Decisões
 
-- [ADR-0005](../../docs/ultron/agents/adr/0005-projecao-consolidado.md): a projeção.
-- [ADR-0003](../../docs/ultron/agents/adr/0003-postgresql-bancos-logicos.md): o banco lógico próprio.
+- [ADR-0005](../../docs/arquitetura/adr/0005-projecao-consolidado.md): a projeção.
+- [ADR-0003](../../docs/arquitetura/adr/0003-postgresql-bancos-logicos.md): o banco lógico próprio.

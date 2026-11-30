@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="diag_Arquitetura-Alvo AWS" name="Arquitetura-Alvo AWS">
+    <mxGraphModel dx="1820" dy="1040" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1820" pageHeight="1040" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v2" value="&lt;b&gt;Arquitetura-Alvo na AWS — Fluxo de Caixa Diário (.NET 10 · ECS Fargate · Amazon MSK · RDS PostgreSQL Multi-AZ)&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:12px;color:#475569'&gt;Alta disponibilidade Multi-AZ, desacoplamento por Transactional Outbox + Kafka e segurança em profundidade (custo estimado: ~US$ 890/mês em us-east-1)&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#F8FAFC;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=16;fontColor=#0F172A;align=left;spacingLeft=20;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1760" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="&lt;b&gt;Usuários e Integradores&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;• Comerciante / Gestor (Web)&lt;br&gt;• PDV / Adquirência&lt;br&gt;• ERP / Contas a Pagar&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="30" y="340" width="205" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="&lt;b&gt;AWS Cloud · Região us-east-1&lt;/b&gt;" style="html=1;swimlane;startSize=32;rounded=1;arcSize=4;fillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=2;fontFamily=Helvetica;fontSize=13;fontColor=#232F3E;align=left;spacingLeft=14;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="275" y="105" width="1515" height="895" as="geometry" />
+        </mxCell>
+        <mxCell id="v5" value="&lt;b&gt;1. Borda e Identidade&lt;/b&gt;" style="html=1;swimlane;startSize=30;rounded=1;arcSize=6;fillColor=#FAF5FF;strokeColor=#C084FC;fontFamily=Helvetica;fontSize=12;fontColor=#581C87;pointerEvents=0;" vertex="1" parent="v4">
+          <mxGeometry x="25" y="55" width="295" height="810" as="geometry" />
+        </mxCell>
+        <mxCell id="v6" value="" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#C084FC;strokeWidth=1.5;pointerEvents=0;" vertex="1" parent="v5">
+          <mxGeometry x="18" y="55" width="258" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="v7" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.route_53;" vertex="1" parent="v6">
+          <mxGeometry x="14" y="27" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v8" value="&lt;b&gt;Amazon Route 53&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;DNS público do domínio e roteamento para a borda&lt;/font&gt;" style="html=1;rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;" vertex="1" parent="v6">
+          <mxGeometry x="82" y="10" width="164" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v9" value="" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#FCA5A5;strokeWidth=1.5;pointerEvents=0;" vertex="1" parent="v5">
+          <mxGeometry x="18" y="225" width="258" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="v10" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.waf;" vertex="1" parent="v9">
+          <mxGeometry x="14" y="29" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v11" value="&lt;b&gt;AWS WAF&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;Regras gerenciadas OWASP e rate limit por cliente (429)&lt;/font&gt;" style="html=1;rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;" vertex="1" parent="v9">
+          <mxGeometry x="82" y="10" width="164" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="v12" value="" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#C084FC;strokeWidth=1.5;pointerEvents=0;" vertex="1" parent="v5">
+          <mxGeometry x="18" y="405" width="258" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="v13" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_load_balancing;" vertex="1" parent="v12">
+          <mxGeometry x="14" y="32" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v14" value="&lt;b&gt;Application Load Balancer&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;TLS 1.3 (ACM), health checks /health e roteamento Multi-AZ&lt;/font&gt;" style="html=1;rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;" vertex="1" parent="v12">
+          <mxGeometry x="82" y="10" width="164" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="v15" value="" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#FCA5A5;strokeWidth=1.5;pointerEvents=0;" vertex="1" parent="v5">
+          <mxGeometry x="18" y="615" width="258" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="v16" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cognito;" vertex="1" parent="v15">
+          <mxGeometry x="14" y="44" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v17" value="&lt;b&gt;Amazon Cognito&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;Auth Code + PKCE (pessoas) e Client Credentials (ERPs); publica JWKS&lt;/font&gt;" style="html=1;rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;" vertex="1" parent="v15">
+          <mxGeometry x="82" y="10" width="164" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="v18" value="&lt;b&gt;2. VPC — Sub-redes Privadas em ≥ 2 Availability Zones (Multi-AZ)&lt;/b&gt;" style="html=1;swimlane;startSize=30;rounded=1;arcSize=6;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#14532D;pointerEvents=0;" vertex="1" parent="v4">
+          <mxGeometry x="385" y="55" width="795" height="810" as="geometry" />
+        </mxCell>
+        <mxCell id="v19" value="&lt;b&gt;Serviço de Lançamentos · ECS Fargate (≥ 2 tasks)&lt;/b&gt;" style="html=1;swimlane;startSize=30;rounded=1;arcSize=6;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#9A3412;pointerEvents=0;" vertex="1" parent="v18">
+          <mxGeometry x="30" y="55" width="365" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="v20" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.fargate;" vertex="1" parent="v19">
+          <mxGeometry x="16" y="48" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="v21" value="&lt;b&gt;API de Lançamentos (.NET 10)&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;• POST /lancamentos e /{id}/estornos&lt;br&gt;• Valida JWT via JWKS + lancamentos.write&lt;br&gt;• Pool Npgsql próprio + Dapper&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#FB923C;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=10;" vertex="1" parent="v19">
+          <mxGeometry x="82" y="42" width="268" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="v22" value="&lt;b&gt;Publicador Outbox (.NET 10 Worker)&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;• FOR UPDATE SKIP LOCKED (lote 100)&lt;br&gt;• Pool Npgsql isolado da API HTTP&lt;br&gt;• Publica no MSK com acks=all&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#FB923C;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=10;" vertex="1" parent="v19">
+          <mxGeometry x="82" y="185" width="268" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="v23" value="&lt;b&gt;Serviço de Consolidado · ECS Fargate (≥ 2 tasks)&lt;/b&gt;" style="html=1;swimlane;startSize=30;rounded=1;arcSize=6;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#1E3A8A;pointerEvents=0;" vertex="1" parent="v18">
+          <mxGeometry x="30" y="435" width="365" height="345" as="geometry" />
+        </mxCell>
+        <mxCell id="v24" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.fargate;" vertex="1" parent="v23">
+          <mxGeometry x="16" y="48" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="v25" value="&lt;b&gt;API do Consolidado (.NET 10)&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;• GET /api/v1/consolidado/{data} O(1)&lt;br&gt;• Sustenta ≥ 50 req/s (perda &amp;lt; 5%)&lt;br&gt;• Nunca chama Lançamentos; pool Npgsql&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#60A5FA;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=10;" vertex="1" parent="v23">
+          <mxGeometry x="82" y="42" width="268" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="v26" value="&lt;b&gt;Consumidor Kafka (.NET 10 Worker)&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;• Deduplica eventId em evento_processado&lt;br&gt;• Upsert saldo_dia + propaga atrasados&lt;br&gt;• Falha: 1+3 retries (1, 2, 4s) → DLT&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#60A5FA;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=10;" vertex="1" parent="v23">
+          <mxGeometry x="82" y="190" width="268" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="v27" value="" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FDF4FF;strokeColor=#C026D3;strokeWidth=1.5;pointerEvents=0;" vertex="1" parent="v18">
+          <mxGeometry x="500" y="60" width="270" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="v28" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds;" vertex="1" parent="v27">
+          <mxGeometry x="14" y="59" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v29" value="&lt;b&gt;RDS PostgreSQL Multi-AZ&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;&lt;b&gt;DB lógico:&lt;/b&gt; cashflow&lt;br&gt;• lancamento · idempotencia · outbox_event&lt;br&gt;&lt;i&gt;(Instância compartilhada no MVP — ADR-0003)&lt;/i&gt;&lt;/font&gt;" style="html=1;rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;" vertex="1" parent="v27">
+          <mxGeometry x="82" y="10" width="176" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="v30" value="" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;pointerEvents=0;" vertex="1" parent="v18">
+          <mxGeometry x="500" y="295" width="270" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="v31" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.managed_streaming_for_kafka;" vertex="1" parent="v30">
+          <mxGeometry x="14" y="74" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v32" value="&lt;b&gt;Amazon MSK (Kafka 4 KRaft)&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;• cashflow.lancamentos.v1 (key=comercianteId, RF=3, min.insync=2)&lt;br&gt;• cashflow.lancamentos.v1.DLT (retenção 30 dias)&lt;/font&gt;" style="html=1;rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;" vertex="1" parent="v30">
+          <mxGeometry x="82" y="10" width="176" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="v33" value="" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FDF4FF;strokeColor=#C026D3;strokeWidth=1.5;pointerEvents=0;" vertex="1" parent="v18">
+          <mxGeometry x="500" y="565" width="270" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="v34" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds;" vertex="1" parent="v33">
+          <mxGeometry x="14" y="64" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v35" value="&lt;b&gt;RDS PostgreSQL Multi-AZ&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;&lt;b&gt;DB lógico:&lt;/b&gt; cashflow_consolidado&lt;br&gt;• consolidado_diario · evento_processado&lt;br&gt;&lt;i&gt;(Credenciais isoladas por serviço)&lt;/i&gt;&lt;/font&gt;" style="html=1;rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;" vertex="1" parent="v33">
+          <mxGeometry x="82" y="10" width="176" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="v36" value="&lt;b&gt;3. Governança e Operação&lt;/b&gt;" style="html=1;swimlane;startSize=30;rounded=1;arcSize=6;fillColor=#FFF1F2;strokeColor=#F43F5E;fontFamily=Helvetica;fontSize=12;fontColor=#881337;pointerEvents=0;" vertex="1" parent="v4">
+          <mxGeometry x="1225" y="55" width="265" height="810" as="geometry" />
+        </mxCell>
+        <mxCell id="v37" value="" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#FB7185;strokeWidth=1.5;pointerEvents=0;" vertex="1" parent="v36">
+          <mxGeometry x="14" y="65" width="236" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="v38" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;" vertex="1" parent="v37">
+          <mxGeometry x="14" y="59" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v39" value="&lt;b&gt;Amazon CloudWatch&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;Logs JSON (request_id, trace_id), métricas OTel e alarmes (Outbox Age, Lag, DLT &amp;gt; 0, 5xx)&lt;/font&gt;" style="html=1;rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;" vertex="1" parent="v37">
+          <mxGeometry x="82" y="10" width="142" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="v40" value="" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#FB7185;strokeWidth=1.5;pointerEvents=0;" vertex="1" parent="v36">
+          <mxGeometry x="14" y="320" width="236" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="v41" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.secrets_manager;" vertex="1" parent="v40">
+          <mxGeometry x="14" y="59" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v42" value="&lt;b&gt;Secrets Manager + KMS&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;Senhas de banco lidas por IAM Task Role; criptografia em repouso (RDS, MSK e volumes)&lt;/font&gt;" style="html=1;rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;" vertex="1" parent="v40">
+          <mxGeometry x="82" y="10" width="142" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="v43" value="" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#C084FC;strokeWidth=1.5;pointerEvents=0;" vertex="1" parent="v36">
+          <mxGeometry x="14" y="575" width="236" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="v44" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontFamily=Helvetica;fontSize=11;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.nat_gateway;" vertex="1" parent="v43">
+          <mxGeometry x="14" y="59" width="56" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v45" value="&lt;b&gt;NAT Gateway / Endpoints&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#334155'&gt;Saída controlada das tasks em sub-rede privada para serviços gerenciados AWS&lt;/font&gt;" style="html=1;rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;" vertex="1" parent="v43">
+          <mxGeometry x="82" y="10" width="142" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="e46" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="1" source="v3" target="v6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e47" value="OIDC PKCE /&lt;br&gt;Client Credentials" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#555555;strokeWidth=1.5;dashed=1;dashPattern=4 3;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="1" source="v3" target="v15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="132" y="848" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e48" value="Resolve DNS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v5" source="v6" target="v9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e49" value="Tráfego filtrado" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v5" source="v9" target="v12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e50" value="/api/v1/lancamentos*" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.35;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v4" source="v12" target="v19">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="352" y="496" />
+              <mxPoint x="352" y="226" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e51" value="/api/v1/consolidado*" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.7;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v4" source="v12" target="v23">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="352" y="544" />
+              <mxPoint x="352" y="594" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e52" value="1 transação&lt;br&gt;Npgsql" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.45;exitDx=0;exitDy=0;entryX=0;entryY=0.35;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v18" source="v21" target="v27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e53" value="Lê outbox" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v18" source="v22" target="v27">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="432" y="270" />
+              <mxPoint x="432" y="200" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e54" value="Publica&lt;br&gt;(acks=all)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v18" source="v22" target="v30">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="445" y="331" />
+              <mxPoint x="445" y="356" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e55" value="Consome +&lt;br&gt;DLT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.35;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v18" source="v30" target="v26">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="425" y="449" />
+              <mxPoint x="425" y="671" />
+            </Array>
+            <mxPoint x="0" y="-68" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e56" value="SELECT O(1)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v18" source="v25" target="v33">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="468" y="539" />
+              <mxPoint x="468" y="611" />
+            </Array>
+            <mxPoint x="12" y="26" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e57" value="Dedup +&lt;br&gt;Soma SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;strokeColor=#334155;strokeWidth=1.6;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v18" source="v26" target="v33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e58" value="Logs e&lt;br&gt;Métricas OTel" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.18;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#555555;strokeWidth=1.5;dashed=1;dashPattern=4 3;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v4" source="v18" target="v37">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e59" value="IAM + KMS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#555555;strokeWidth=1.5;dashed=1;dashPattern=4 3;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v4" source="v18" target="v40">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e60" value="Saída privada" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.82;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#555555;strokeWidth=1.5;dashed=1;dashPattern=4 3;endArrow=blockThin;endFill=1;endSize=9;" edge="1" parent="v4" source="v18" target="v43">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

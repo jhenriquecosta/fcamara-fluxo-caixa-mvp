@@ -31,4 +31,4 @@ Provado em `tests/Cashflow.ArchTests` (`Application_nao_conhece_infraestrutura_c
 
 ## Decisões
 
-- [ADR-0009](../../docs/ultron/agents/adr/0009-monolito-modular.md): o mecanismo da referência adotado de verdade, não só os nomes das pastas.
+- [ADR-0009](../../docs/arquitetura/adr/0009-monolito-modular.md): o mecanismo da referência adotado de verdade, não só os nomes das pastas.
