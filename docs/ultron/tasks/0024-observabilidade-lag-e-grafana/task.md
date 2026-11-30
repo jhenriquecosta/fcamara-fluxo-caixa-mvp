@@ -2,7 +2,7 @@
 
 tipo: chore
 branch: chore/0024-observabilidade-lag-e-grafana
-publicacao: pendente
+publicacao: https://github.com/jhenriquecosta/fcamara-fluxo-caixa-mvp/pull/58
 estado: concluído
 worktree: .claude/worktrees/chore-0024-observabilidade-lag-e-grafana
 responsavel: jhenriquecosta@hotmail.com
