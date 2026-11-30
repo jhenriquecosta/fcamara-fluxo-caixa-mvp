@@ -19,7 +19,7 @@ Esta solução resolve essa tensão segregando o domínio central de **Tesourari
 | **Vazão e perda sob pico (RNF-2)** | 50 req/s com perda ≤ 5% | **100% de sucesso (0% de perda)** e **p95 = 2,49 ms** em ensaio k6 (`3.000` requisições) |
 | **Integridade financeira** | Zero duplicidade e trilha auditável | Dupla barreira de idempotência (HTTP + consumidor) e estorno por contra-lançamento |
 | **Custo estimado na AWS (`us-east-1`)** | Ordem de grandeza + alavancas FinOps | **≈ US$ 890/mês** com Amazon MSK · **≈ US$ 434/mês** na alternativa pragmática com SQS FIFO |
-| **Verificação automatizada** | Testes cobrindo fluxos críticos | **101 testes aprovados** (Domínio, Integração com PostgreSQL/Kafka reais, E2E e ArchTests de fronteira) |
+| **Verificação automatizada** | Testes cobrindo fluxos críticos | **102 testes aprovados** (Domínio, Integração com PostgreSQL/Kafka reais, E2E e ArchTests de fronteira) |
 
 ---
 
@@ -176,11 +176,11 @@ curl -s "localhost:8081/api/v1/consolidado/$DIA" -H "Authorization: Bearer $TOKE
 DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false dotnet test --solution Cashflow.slnx
 ```
 
-A suíte conta com **101 testes automatizados** (os testes de integração e ponta a ponta provisionam instâncias reais de PostgreSQL e Kafka via *Testcontainers*). É possível filtrar diretamente por critério de aceite do PRD: `dotnet test --solution Cashflow.slnx --filter-trait "Criterio=AC4"`.
+A suíte conta com **102 testes automatizados** (os testes de integração e ponta a ponta provisionam instâncias reais de PostgreSQL e Kafka via *Testcontainers*). É possível filtrar diretamente por critério de aceite do PRD: `dotnet test --solution Cashflow.slnx --filter-trait "Criterio=AC4"`.
 
 | Projeto de Teste | Testes | Cobertura de Comportamento e Arquitetura |
 |---|---:|---|
-| `Lancamentos.UnitTests` | 24 | Invariantes de lançamento e estorno, cálculo de dia de negócio (`America/Sao_Paulo`), contrato de tipos e hash de idempotência |
+| `Lancamentos.UnitTests` | 25 | Invariantes de lançamento e estorno, cálculo de dia de negócio (`America/Sao_Paulo`), contrato de tipos, hash de idempotência e o log de evento publicado sem dado sensível |
 | `Lancamentos.IntegrationTests` | 37 | Idempotência (`201` com replay, `422`, `409`), estorno e isolamento multi-comerciante, OIDC/JWKS simulado, métricas, OpenAPI por escopo, `/health` e o worker embutido |
 | `Consolidado.UnitTests` | 12 | Sinal contábil, rejeição estrita de tipos fora do contrato, anulação por estorno, saldo de abertura e a política de tentativas que decide o desvio para a DLT |
 | `Consolidado.IntegrationTests` | 9 | Consulta O(1), propagação de chegadas tardias, deduplicação por `eventId`, validação de data, isolamento de rotas, carga de 50 req/s e OpenAPI |

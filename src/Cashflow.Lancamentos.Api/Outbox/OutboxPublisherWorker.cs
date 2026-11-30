@@ -1,6 +1,7 @@
 using Cashflow.Contracts;
 using Cashflow.Lancamentos.Api.Data;
 using Cashflow.Lancamentos.Api.Observability;
+using Cashflow.ServiceDefaults.Logging;
 using Cashflow.ServiceDefaults.Persistence;
 using Confluent.Kafka;
 
@@ -81,11 +82,12 @@ public sealed class OutboxPublisherWorker(
             var pendentes = await outbox.GetPendentesAsync(TamanhoDoLote, ct);
             foreach (var item in pendentes)
             {
-                await producer.ProduceAsync(topic, new Message<string?, string>
+                var entrega = await producer.ProduceAsync(topic, new Message<string?, string>
                 {
                     Key = item.PartitionKey,
                     Value = item.PayloadJson
                 }, ct);
+                RegistrarPublicado(logger, item, entrega.Status.ToString(), entrega.Partition.Value, entrega.Offset.Value);
 
                 await outbox.MarcarPublicadoAsync(item.Id, timeProvider.GetUtcNow(), ct);
             }
@@ -97,5 +99,19 @@ public sealed class OutboxPublisherWorker(
         metrics.RegistrarPublicados(enviados);
         metrics.RegistrarIdadeDoPendenteMaisAntigo(await outbox.IdadeDoPendenteMaisAntigoAsync(ct));
         return enviados;
+    }
+
+    /// <summary>
+    /// Registra um evento publicado (<c>logging.md</c>): <c>EventId</c>, o pseudônimo do comerciante — nunca o id
+    /// cru — e o resultado da entrega. O payload não entra no log.
+    /// </summary>
+    internal static void RegistrarPublicado(ILogger logger, OutboxPendingMessage item, string resultado, int particao, long offset)
+    {
+        var comercianteNoLog = Guid.TryParse(item.PartitionKey, out var comercianteId)
+            ? PseudonimoDeLog.DoComerciante(comercianteId)
+            : PseudonimoDeLog.DaChaveDeIdempotencia(item.PartitionKey);
+
+        logger.LogInformation("evento publicado {EventId} {ComercianteHash} {Resultado} {Particao} {Offset}",
+            item.Id, comercianteNoLog, resultado, particao, offset);
     }
 }
