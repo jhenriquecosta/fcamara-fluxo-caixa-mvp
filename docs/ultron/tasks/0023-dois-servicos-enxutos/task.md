@@ -5,7 +5,7 @@ branch: refactor/0023-dois-servicos-enxutos
 estado: em andamento
 worktree: .claude/worktrees/refactor-0023-dois-servicos-enxutos
 responsavel: jhenriquecosta@hotmail.com
-next_skill: ultron-review
+next_skill: ultron-flow
 issue: #54
 
 ## Contexto e Objetivo
