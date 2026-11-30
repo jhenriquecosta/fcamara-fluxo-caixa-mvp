@@ -2,7 +2,7 @@
 
 tipo: docs
 branch: docs/0022-vitrine-arquiteto-solucoes
-publicacao: pendente
+publicacao: https://github.com/jhenriquecosta/fcamara-fluxo-caixa-mvp/pull/55
 estado: concluído
 worktree: .claude/worktrees/docs-0022-vitrine-arquiteto-solucoes
 responsavel: jhenriquecosta@hotmail.com
