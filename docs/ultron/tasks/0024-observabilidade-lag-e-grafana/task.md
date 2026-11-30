@@ -2,10 +2,11 @@
 
 tipo: chore
 branch: chore/0024-observabilidade-lag-e-grafana
-estado: em andamento
+publicacao: pendente
+estado: concluído
 worktree: .claude/worktrees/chore-0024-observabilidade-lag-e-grafana
 responsavel: jhenriquecosta@hotmail.com
-next_skill: ultron-coder
+next_skill: 
 issue: #57
 
 ## Contexto
