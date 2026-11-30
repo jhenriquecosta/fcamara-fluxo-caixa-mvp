@@ -18,8 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Cashflow.WebAPI\Cashflow.WebAPI.csproj" />
-    <ProjectReference Include="..\..\src\Cashflow.BackgroundServer\Cashflow.BackgroundServer.csproj" />
+    <ProjectReference Include="..\..\src\Cashflow.Lancamentos.Api\Cashflow.Lancamentos.Api.csproj" />
+    <ProjectReference Include="..\..\src\Cashflow.Consolidado.Api\Cashflow.Consolidado.Api.csproj" />
   </ItemGroup>
 
 </Project>

@@ -21,17 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Cashflow.CrossCuttingConcerns\Cashflow.CrossCuttingConcerns.csproj" />
-    <ProjectReference Include="..\..\src\Cashflow.Domain\Cashflow.Domain.csproj" />
-    <ProjectReference Include="..\..\src\Cashflow.Application\Cashflow.Application.csproj" />
     <ProjectReference Include="..\..\src\Cashflow.Contracts\Cashflow.Contracts.csproj" />
-    <ProjectReference Include="..\..\src\Cashflow.Infrastructure\Cashflow.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\Cashflow.Modules.Lancamentos\Cashflow.Modules.Lancamentos.csproj" />
-    <ProjectReference Include="..\..\src\Cashflow.Modules.Consolidado\Cashflow.Modules.Consolidado.csproj" />
-    <ProjectReference Include="..\..\src\Cashflow.WebAPI\Cashflow.WebAPI.csproj" />
-    <ProjectReference Include="..\..\src\Cashflow.BackgroundServer\Cashflow.BackgroundServer.csproj" />
-    <ProjectReference Include="..\..\src\Cashflow.Blazor.Modules\Cashflow.Blazor.Modules.csproj" />
-    <ProjectReference Include="..\..\src\Cashflow.Terminal\Cashflow.Terminal.csproj" />
+    <ProjectReference Include="..\..\src\Cashflow.ServiceDefaults\Cashflow.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\src\Cashflow.Lancamentos.Api\Cashflow.Lancamentos.Api.csproj" />
+    <ProjectReference Include="..\..\src\Cashflow.Consolidado.Api\Cashflow.Consolidado.Api.csproj" />
   </ItemGroup>
 
 </Project>

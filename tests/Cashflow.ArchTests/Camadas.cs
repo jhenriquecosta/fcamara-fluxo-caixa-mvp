@@ -1,68 +1,51 @@
 using System.Reflection;
-using Cashflow.Application;
-using Cashflow.Contracts;
-using Cashflow.CrossCuttingConcerns.DateTimes;
-using Cashflow.Domain.Entities;
-using Cashflow.Infrastructure;
-using Cashflow.Modules.Consolidado.Entities;
-using Cashflow.Modules.Lancamentos.Entities;
 using NetArchTest.Rules;
 
 namespace Cashflow.ArchTests;
 
 /// <summary>
-/// A direção das dependências do ModularMonolith de referência, provada: os compartilhados apontam
-/// para dentro e não conhecem módulo; o módulo usa os compartilhados e não conhece o outro módulo
-/// nem os hosts; só os hosts compõem.
+/// A organização interna de cada serviço, sem as camadas artificiais da versão anterior: o domínio é
+/// puro, o broker fica confinado ao worker e a borda HTTP chega ao SQL só pelos casos de uso.
 /// </summary>
 public sealed class Camadas
 {
-    private static readonly string[] Hosts = { "Cashflow.WebAPI", "Cashflow.BackgroundServer", "Cashflow.Migrator" };
-
-    internal static void SemDependencia(Assembly assembly, params string[] proibidos)
+    public static TheoryData<string> Servicos => new()
     {
-        var resultado = Types.InAssembly(assembly).ShouldNot().HaveDependencyOnAny(proibidos).GetResult();
+        Fronteiras.Lancamentos.GetName().Name!,
+        Fronteiras.Consolidado.GetName().Name!
+    };
 
-        Assert.True(resultado.IsSuccessful,
-            string.Join(", ", resultado.FailingTypeNames ?? Array.Empty<string>()));
-    }
+    private static PredicateList Em(string assembly, string pasta) =>
+        Types.InAssembly(Assembly.Load(assembly)).That().ResideInNamespaceEndingWith("." + pasta);
 
-    [Fact]
-    public void CrossCuttingConcerns_nao_conhece_nenhum_outro_projeto() =>
-        SemDependencia(typeof(IDateTimeProvider).Assembly,
-            [.. Hosts, "Cashflow.Domain", "Cashflow.Application", "Cashflow.Contracts", "Cashflow.Infrastructure", "Cashflow.Modules"]);
+    [Theory]
+    [MemberData(nameof(Servicos))]
+    public void Dominio_nao_conhece_banco_broker_HTTP_nem_as_outras_pastas(string servico) =>
+        Fronteiras.SemDependencia(Em(servico, "Domain"),
+            "Npgsql", "Dapper", "Confluent.Kafka", "Microsoft.AspNetCore",
+            $"{servico}.Data", $"{servico}.Endpoints", $"{servico}.UseCases",
+            $"{servico}.Outbox", $"{servico}.Messaging");
 
-    [Fact]
-    public void Domain_conhece_no_maximo_o_CrossCuttingConcerns() =>
-        SemDependencia(typeof(Entity<>).Assembly,
-            [.. Hosts, "Cashflow.Application", "Cashflow.Contracts", "Cashflow.Infrastructure", "Cashflow.Modules"]);
+    [Theory]
+    [MemberData(nameof(Servicos))]
+    public void Endpoints_nao_acessam_o_banco_diretamente(string servico) =>
+        Fronteiras.SemDependencia(Em(servico, "Endpoints"), "Npgsql", "Dapper", $"{servico}.Data");
 
-    [Fact]
-    public void Application_nao_conhece_infraestrutura_contratos_nem_modulos() =>
-        SemDependencia(typeof(Dispatcher).Assembly,
-            [.. Hosts, "Cashflow.Infrastructure", "Cashflow.Contracts", "Cashflow.Modules", "Npgsql", "Confluent.Kafka"]);
+    [Theory]
+    [MemberData(nameof(Servicos))]
+    public void Casos_de_uso_nao_falam_com_o_broker_nem_com_HTTP(string servico) =>
+        Fronteiras.SemDependencia(Em(servico, "UseCases"), "Confluent.Kafka", "Microsoft.AspNetCore.Http");
 
-    [Fact]
-    public void Contracts_nao_depende_de_nada() =>
-        SemDependencia(typeof(CashflowEvent<>).Assembly,
-            [.. Hosts, "Cashflow.CrossCuttingConcerns", "Cashflow.Domain", "Cashflow.Application", "Cashflow.Infrastructure", "Cashflow.Modules"]);
-
-    [Fact]
-    public void Infrastructure_nao_conhece_modulos_nem_hosts() =>
-        SemDependencia(typeof(CashflowInfrastructure).Assembly, [.. Hosts, "Cashflow.Modules"]);
-
-    [Fact]
-    public void Modulo_de_lancamentos_nao_conhece_o_outro_modulo_nem_os_hosts() =>
-        SemDependencia(typeof(Lancamento).Assembly, [.. Hosts, "Cashflow.Modules.Consolidado"]);
-
-    [Fact]
-    public void Modulo_do_consolidado_nao_conhece_o_outro_modulo_nem_os_hosts() =>
-        SemDependencia(typeof(ConsolidadoDiario).Assembly, [.. Hosts, "Cashflow.Modules.Lancamentos"]);
-
-    [Fact]
-    public void Modulos_falam_com_o_broker_so_pelo_IMessageBus()
+    [Theory]
+    [MemberData(nameof(Servicos))]
+    public void So_o_worker_fala_com_o_Kafka(string servico)
     {
-        SemDependencia(typeof(Lancamento).Assembly, "Confluent.Kafka");
-        SemDependencia(typeof(ConsolidadoDiario).Assembly, "Confluent.Kafka");
+        var resultado = Types.InAssembly(Assembly.Load(servico))
+            .That().DoNotResideInNamespaceEndingWith(".Outbox")
+            .And().DoNotResideInNamespaceEndingWith(".Messaging")
+            .ShouldNot().HaveDependencyOn("Confluent.Kafka")
+            .GetResult();
+
+        Fronteiras.Verificar(resultado);
     }
 }

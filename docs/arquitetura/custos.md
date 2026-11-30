@@ -53,8 +53,8 @@
 
 ## Leituras
 
-- O MSK é **mais da metade da fatura** e é o item que mais depende do requisito: se replay e lag não forem necessários, o SQS FIFO corta o custo pela metade. O [ADR-0002](../ultron/agents/adr/0002-kafka-kraft-barramento.md) registra por que o Kafka foi escolhido para o alvo.
-- O RDS é o segundo maior item; a separação de instâncias (a evolução do ADR-0003) dobra esse custo — é uma decisão de disponibilidade, não de economia.
+- O MSK é **mais da metade da fatura** e é o item que mais depende do requisito: se replay e lag não forem necessários, o SQS FIFO corta o custo pela metade. O [ADR-0002](adr/0002-kafka-kraft-barramento.md) registra por que o Kafka foi escolhido para o alvo.
+- O RDS é o segundo maior item; a separação de instâncias (a evolução do [ADR-0003](adr/0003-postgresql-bancos-logicos.md)) dobra esse custo — é uma decisão de disponibilidade, não de economia.
 - A estimativa assume o pico de 50 req/s só nos dias de pico; se o pico for sustentado o mês inteiro, o WAF e o ALB sobem (as requisições ao WAF passariam de 26 M para ~131 M → +US$ 63).
 - Aplicar Savings Plans e reservas é a alavanca mais simples depois de escolher o barramento.
 

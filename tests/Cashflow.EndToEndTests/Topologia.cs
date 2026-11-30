@@ -3,8 +3,8 @@ using Cashflow.Testing;
 namespace Cashflow.EndToEndTests;
 
 /// <summary>
-/// A topologia do compose dentro do processo de teste: o WebAPI duas vezes (lancamentos-api e
-/// consolidado-api) e o BackgroundServer com o outbox e o consumidor.
+/// A topologia do compose dentro do processo de teste: os dois serviços autônomos, cada um com o
+/// seu worker embutido — o publicador do outbox em Lançamentos e o consumidor em Consolidado.
 /// </summary>
 internal sealed class Topologia : IDisposable
 {
@@ -14,15 +14,13 @@ internal sealed class Topologia : IDisposable
     /// <summary>O dia de negócio em que os lançamentos feitos às <see cref="Agora"/> caem.</summary>
     public const string Dia = "2026-11-17";
 
-    private readonly WebApiFactory _lancamentos;
-    private readonly WebApiFactory _consolidado;
-    private readonly BackgroundServerFactory _trabalhoDeFundo;
+    private readonly LancamentosApiFactory _lancamentos;
+    private readonly ConsolidadoApiFactory _consolidado;
 
     public Topologia(PostgresFixture db, KafkaFixture kafka)
     {
-        _lancamentos = WebApiFactory.SoLancamentos(db.ConnectionString, Agora);
-        _consolidado = WebApiFactory.SoConsolidado(db.ConnectionString);
-        _trabalhoDeFundo = new BackgroundServerFactory(db.ConnectionString, kafka.BootstrapServers).Iniciar();
+        _lancamentos = new LancamentosApiFactory(db.ConnectionString, Agora, kafkaBootstrap: kafka.BootstrapServers).Iniciar();
+        _consolidado = new ConsolidadoApiFactory(db.ConnectionString, kafkaBootstrap: kafka.BootstrapServers).Iniciar();
     }
 
     /// <summary>Um cliente da lancamentos-api, com escopo de escrita e uma chave de idempotência nova.</summary>
@@ -35,7 +33,6 @@ internal sealed class Topologia : IDisposable
 
     public void Dispose()
     {
-        _trabalhoDeFundo.Dispose();
         _consolidado.Dispose();
         _lancamentos.Dispose();
     }
