@@ -25,4 +25,4 @@ Referencia `Cashflow.Blazor.Modules` e `Cashflow.Infrastructure`. Não referenci
 
 ## Decisões
 
-- [ADR-0010](../../docs/ultron/agents/adr/0010-frontend-blazor-bff.md): o token nunca chega ao navegador.
+- [ADR-0010](../../docs/arquitetura/adr/0010-frontend-blazor-bff.md): o token nunca chega ao navegador.

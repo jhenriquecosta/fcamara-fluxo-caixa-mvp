@@ -21,4 +21,4 @@ Referencia os dois módulos, só para chamar a migração de cada um.
 
 ## Decisões
 
-- [ADR-0003](../../docs/ultron/agents/adr/0003-postgresql-bancos-logicos.md) e [ADR-0006](../../docs/ultron/agents/adr/0006-stack-dotnet-10.md).
+- [ADR-0003](../../docs/arquitetura/adr/0003-postgresql-bancos-logicos.md) e [ADR-0006](../../docs/arquitetura/adr/0006-stack-dotnet-10.md).

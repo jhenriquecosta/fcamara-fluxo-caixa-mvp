@@ -39,7 +39,7 @@ Provado em `tests/Cashflow.ArchTests` (`Infrastructure_nao_conhece_modulos_nem_h
 
 ## Decisões
 
-- [ADR-0002](../../docs/ultron/agents/adr/0002-kafka-kraft-barramento.md): Kafka em KRaft.
-- [ADR-0003](../../docs/ultron/agents/adr/0003-postgresql-bancos-logicos.md): um banco lógico por módulo.
-- [ADR-0005](../../docs/ultron/agents/adr/0005-projecao-consolidado.md): novas tentativas e DLT no consumo.
-- [ADR-0006](../../docs/ultron/agents/adr/0006-stack-dotnet-10.md): .NET 10 e Dapper.
+- [ADR-0002](../../docs/arquitetura/adr/0002-kafka-kraft-barramento.md): Kafka em KRaft.
+- [ADR-0003](../../docs/arquitetura/adr/0003-postgresql-bancos-logicos.md): um banco lógico por módulo.
+- [ADR-0005](../../docs/arquitetura/adr/0005-projecao-consolidado.md): novas tentativas e DLT no consumo.
+- [ADR-0006](../../docs/arquitetura/adr/0006-stack-dotnet-10.md): .NET 10 e Dapper.

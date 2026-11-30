@@ -32,6 +32,6 @@ Provado em `tests/Cashflow.ArchTests` (`Domain_conhece_no_maximo_o_CrossCuttingC
 
 ## Decisões
 
-- [ADR-0001](../../docs/ultron/agents/adr/0001-dois-servicos-outbox-projecao.md): outbox e projeção.
-- [ADR-0006](../../docs/ultron/agents/adr/0006-stack-dotnet-10.md): Dapper em vez de EF Core, por isso o repositório sem `IQueryable`.
-- [ADR-0009](../../docs/ultron/agents/adr/0009-monolito-modular.md): a estrutura modular.
+- [ADR-0001](../../docs/arquitetura/adr/0001-dois-servicos-outbox-projecao.md): outbox e projeção.
+- [ADR-0006](../../docs/arquitetura/adr/0006-stack-dotnet-10.md): Dapper em vez de EF Core, por isso o repositório sem `IQueryable`.
+- [ADR-0009](../../docs/arquitetura/adr/0009-monolito-modular.md): a estrutura modular.

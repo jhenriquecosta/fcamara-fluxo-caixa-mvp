@@ -35,5 +35,5 @@ Pode referenciar tudo; é o topo. Nenhum outro projeto de `src/` pode referenci�
 
 ## Decisões
 
-- [ADR-0001](../../docs/ultron/agents/adr/0001-dois-servicos-outbox-projecao.md): o isolamento de falha.
-- [ADR-0009](../../docs/ultron/agents/adr/0009-monolito-modular.md): um host, dois deploys.
+- [ADR-0001](../../docs/arquitetura/adr/0001-dois-servicos-outbox-projecao.md): o isolamento de falha.
+- [ADR-0009](../../docs/arquitetura/adr/0009-monolito-modular.md): um host, dois deploys.

@@ -38,6 +38,6 @@ tracker: github
 
 ## Arquitetura de negócio
 
-Blueprint local em `docs/ultron/agents/business/` — os domínios funcionais são as capacidades de nível 1 (CAP-1 a CAP-4).
+Documentação executiva em `docs/negocio/README.md` e blueprint tabular em `docs/ultron/agents/business/` — domínios funcionais de negócio (CAP-1 a CAP-4), com o MVP realizando o domínio central de Tesouraria e Fluxo de Caixa Diário (`CAP-3`) e a trilha de auditoria (`CAP-4.2`).
 
-capacidades: CAP-1.1, CAP-1.2, CAP-1.3, CAP-1.4, CAP-2.1, CAP-2.2, CAP-2.3, CAP-2.4, CAP-2.5, CAP-3.1, CAP-3.2, CAP-4.1, CAP-4.2
+capacidades: CAP-3.1, CAP-3.2, CAP-3.3, CAP-3.4, CAP-3.5, CAP-4.2

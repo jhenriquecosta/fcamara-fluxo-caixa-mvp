@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | ADR-0003 · Architecture Decision Record |
 | **Projeto** | fcamara-fluxo-caixa-mvp |
-| **Autor** | ULTRON · skill ultron-adr — Operador: J Henrique Costa |
+| **Autor** | J Henrique Costa |
 | **Data** | 2026-11-18 |
 | **Versão do documento** | 1.1 |
 | **Status** | accepted |
@@ -40,9 +40,7 @@ Vamos usar **PostgreSQL**, com **dois bancos lógicos** — `lancamentos` e `con
 
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
-| 1.0 | 2026-11-18 | ULTRON · ultron-adr | Criação |
-| 1.1 | 2026-11-18 | ULTRON · ultron-adr | Operador aceita a decisão — status accepted |
+| 1.0 | 2026-11-18 | J Henrique Costa | Criação |
+| 1.1 | 2026-11-18 | J Henrique Costa | Decisão consolidada — status accepted |
 
 **Rastreabilidade.** Desafio Carrefour (via FCamara) › repositório `fcamara-fluxo-caixa-mvp` › PRD-0001 › ADR-0003.
-
-<sub>Gerado por ULTRON v2.1.1 · skill ultron-adr · 2026-11-18T20:27:21Z · em conformidade com a Convenção de Documento ULTRON. Documento versionado em git — a proveniência viaja com o projeto.</sub>

@@ -2,7 +2,7 @@
 
 **Status:** accepted
 **Data:** 2026-11-19
-**Decisores:** J Henrique Costa (Operador) · ULTRON
+**Autor:** J Henrique Costa
 **Versão do documento:** 1.0
 **Relacionados:** ADR-0001 (dois serviços), ADR-0004 (idempotência e estorno), ADR-0005 (projeção), ADR-0009 (monólito modular) · Research #0002 · PRD-0003
 

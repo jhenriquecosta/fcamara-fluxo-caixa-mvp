@@ -62,7 +62,7 @@ Provado em `tests/Cashflow.ArchTests` (`Camadas` e `Modulos`).
 
 ## Decisões
 
-- [ADR-0001](../../docs/ultron/agents/adr/0001-dois-servicos-outbox-projecao.md): outbox e isolamento de falha.
-- [ADR-0004](../../docs/ultron/agents/adr/0004-idempotencia-e-estorno.md): idempotência e estorno.
-- [ADR-0008](../../docs/ultron/agents/adr/0008-event-sourcing-vs-ledger.md): livro-razão em vez de event sourcing.
-- [ADR-0009](../../docs/ultron/agents/adr/0009-monolito-modular.md): o módulo e a correção do `"tipo":"1"`.
+- [ADR-0001](../../docs/arquitetura/adr/0001-dois-servicos-outbox-projecao.md): outbox e isolamento de falha.
+- [ADR-0004](../../docs/arquitetura/adr/0004-idempotencia-e-estorno.md): idempotência e estorno.
+- [ADR-0008](../../docs/arquitetura/adr/0008-event-sourcing-vs-ledger.md): livro-razão em vez de event sourcing.
+- [ADR-0009](../../docs/arquitetura/adr/0009-monolito-modular.md): o módulo e a correção do `"tipo":"1"`.

@@ -1,6 +1,6 @@
 # Avaliação de padrões: onde Options e Strategy reduzem a dívida técnica
 
-> Status: **parcialmente implementada**. O item 2 (Strategy do JWT) entrou na task 0019 e o item 5 (contrato do tipo) na task 0021; os itens 1, 3 e 4 seguem como proposta. A decisão fica registrada no [ADR-0012](../ultron/agents/adr/0012-options-validados-e-estrategias-nos-pontos-de-variacao.md).
+> Status: **parcialmente implementada**. O item 2 (Strategy do JWT) e o item 5 (contrato tipado do lançamento) já estão implementados e testados; os itens 1, 3 e 4 seguem mapeados como evolução controlada. A decisão formal está no [ADR-0012](adr/0012-options-validados-e-estrategias-nos-pontos-de-variacao.md).
 
 ## O critério
 
@@ -71,7 +71,7 @@ Os valores padrão passam a morar no inicializador de cada propriedade, num luga
 
 ### Custo e risco
 
-Médio. Mexe nos três `Program.cs`, na `Infrastructure` e no registro dos módulos. O comportamento não muda, e a suíte atual (77 testes) cobre o caminho. A fábrica de testes passa a ter um lugar tipado para sobrescrever configuração.
+Médio. Mexe nos três `Program.cs`, na `Infrastructure` e no registro dos módulos. O comportamento externo não muda, e a suíte atual (**154 testes**) cobre o caminho. A fábrica de testes passa a ter um lugar tipado para sobrescrever configuração.
 
 ---
 
@@ -190,8 +190,6 @@ O `custos.md` registra o **SQS FIFO como alternativa que corta pela metade o cus
                      └──▶ 4. Escolha do broker por enum + 5. contrato tipado
 ```
 
-**Estado:** a 2 entrou na task 0019 sem esperar a 1, lendo `Auth:Authority` e `Auth:SigningKey` direto da configuração; a 5 entrou na task 0021. Seguem propostas a 1, a 3 e a 4.
+**Estado atual:** os itens **2** (Strategy OIDC/JWKS × chave local) e **5** (contrato tipado `TiposDeLancamento`) já foram implementados e validados na suíte automatizada. Seguem catalogados como próximos passos evolutivos os itens **1**, **3** e **4**.
 
-A opção 1 é a base: as outras leem parâmetros que ela tipa e valida. A 2 tem o maior retorno, porque fecha uma lacuna em relação a um requisito escrito. A 3 tira código próprio. A 4 e a 5 são pequenas e podem ir juntas.
-
-**Momento:** as opções 1 e 2 mexem nos `Program.cs` e na `CashflowAuth`, que a branch do frontend (task 0008) também altera. Implementar depois que o frontend entrar na `develop` evita um terceiro conflito no mesmo arquivo.
+A opção 1 é a base para os itens restantes: tipa e valida na subida os parâmetros operacionais que os pipelines de resiliência (item 3) e a seleção explícita de broker (item 4) passarão a consumir.

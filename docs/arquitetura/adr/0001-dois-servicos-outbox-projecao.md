@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | ADR-0001 · Architecture Decision Record |
 | **Projeto** | fcamara-fluxo-caixa-mvp |
-| **Autor** | ULTRON · skill ultron-adr — Operador: J Henrique Costa |
+| **Autor** | J Henrique Costa |
 | **Data** | 2026-11-18 |
 | **Versão do documento** | 1.1 |
 | **Status** | accepted |
@@ -38,15 +38,13 @@ Vamos implementar **dois serviços** — Lançamentos e Consolidado — comunica
 
 ---
 
-**Proveniência.** Desafio Carrefour — Descritivo da Solução e Requisitos não funcionais; ADR-010 (`docs/requisitos/Arquietura-solucao-v2.png`); PRD-0001 (`docs/requisitos/requisitos.md`); Research #0001 (`docs/ultron/agents/research/0001-fatos-2026.md`), pergunta 5.
+**Proveniência.** Desafio Carrefour — Descritivo da Solução e Requisitos não funcionais; ADR-010 (`docs/arquitetura/diagramas/arquitetura-alvo-aws.drawio.png`); PRD-0001 (`docs/requisitos/requisitos.md`); Research #0001 (`docs/ultron/agents/research/0001-fatos-2026.md`), pergunta 5.
 
 **Histórico de versões.**
 
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
-| 1.0 | 2026-11-18 | ULTRON · ultron-adr | Criação |
-| 1.1 | 2026-11-18 | ULTRON · ultron-adr | Operador aceita a decisão — status accepted |
+| 1.0 | 2026-11-18 | J Henrique Costa | Criação |
+| 1.1 | 2026-11-18 | J Henrique Costa | Decisão consolidada — status accepted |
 
 **Rastreabilidade.** Desafio Carrefour (via FCamara) › repositório `fcamara-fluxo-caixa-mvp` › PRD-0001 › ADR-0001.
-
-<sub>Gerado por ULTRON v2.1.1 · skill ultron-adr · 2026-11-18T20:27:21Z · em conformidade com a Convenção de Documento ULTRON. Documento versionado em git — a proveniência viaja com o projeto.</sub>

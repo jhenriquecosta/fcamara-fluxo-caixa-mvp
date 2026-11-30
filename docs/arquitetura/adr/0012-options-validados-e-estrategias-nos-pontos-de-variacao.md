@@ -2,10 +2,10 @@
 
 **Status:** proposed
 **Data:** 2026-11-19
-**Decisores:** J Henrique Costa (Operador) · ULTRON
+**Autor:** J Henrique Costa
 **Versão do documento:** 1.0
 **Relacionados:** ADR-0002 (Kafka), ADR-0005 (projeção, DLT), ADR-0006 (stack), ADR-0009 (monólito modular)
-**Análise completa:** [`docs/arquitetura/avaliacao-de-padroes.md`](../../../arquitetura/avaliacao-de-padroes.md)
+**Análise completa:** [`docs/arquitetura/avaliacao-de-padroes.md`](../avaliacao-de-padroes.md)
 
 ## Contexto
 
@@ -13,7 +13,7 @@ A configuração é lida por texto em vários pontos (`configuration["Auth:Signi
 
 A arquitetura-alvo traz três variações já documentadas:
 
-- **Identidade:** RF-7 e `seguranca-integracao.md` exigem JWT validado pelo JWKS do Cognito. O código só valida a chave simétrica de desenvolvimento.
+- **Identidade:** RF-7 e `seguranca-integracao.md` exigem JWT validado pelo JWKS do Cognito, enquanto o ambiente local opera com chave simétrica de desenvolvimento (resolvido pela implementação do item 2 abaixo).
 - **Broker:** o alvo é o MSK, e o `custos.md` registra o SQS FIFO como alternativa que corta o custo pela metade.
 - **Segredos:** o alvo usa Secrets Manager.
 
@@ -57,4 +57,4 @@ Aplicar padrão só onde há variação real, e preferir o mecanismo do .NET a u
 
 ## Plano
 
-Uma task por item, nesta ordem: 1 → 2 → 3 → 4 e 5 juntos, depois da integração do frontend. O comportamento observável não muda; a suíte (77 testes) é a rede de proteção, e cada item acrescenta o teste do que introduz (validação de opções na subida, estratégia OIDC com emissor falso, pipeline de retry).
+Os itens 2 (Strategy OIDC/JWKS × chave local) e 5 (contrato tipado de lançamento) já estão implementados e cobertos por testes. Os itens remanescentes (1 → 3 → 4) entram de forma incremental sem alterar o comportamento externo, tendo a suíte de **154 testes automatizados** como rede de proteção.

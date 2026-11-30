@@ -1,27 +1,24 @@
 # Capacidades de negócio — fluxo de caixa do comerciante
 
-O negócio atendido é o do comerciante: controlar o fluxo de caixa diário e conhecer o saldo consolidado. Cada capacidade tem ID estável e é citada pela cadeia de valor, pelos conceitos de informação, pelos donos e pelo lado do software.
+O negócio modelado é a operação financeira diária do comerciante/varejista. Todas as capacidades abaixo descrevem **o que o negócio realiza**, sem acoplamento a protocolos, provedores de nuvem ou mecanismos de infraestrutura.
 
-Os quatro grupos de nível 1 são os domínios funcionais da solução: **Gestão do fluxo de caixa** (o domínio central), **Gestão de acesso e segurança**, **Integração por eventos** e **Observabilidade e operação** (domínios de apoio).
-
-Fonte de cada linha: o enunciado do desafio (Descritivo da Solução e Requisitos de negócio) e a arquitetura-alvo ADR-010; a confirmação é do Operador em 2026-11-18.
+- **Domínio central do MVP:** `CAP-3` (Tesouraria e gestão de fluxo de caixa diário) e `CAP-4.2` (Auditoria e rastreabilidade histórica).
+- **Domínios de fronteira:** `CAP-1` (Vendas e recebimentos), `CAP-2` (Compras e desembolsos) e `CAP-4.1` (Conciliação de fechamento).
 
 | ID | Capacidade | Fonte | Estado |
 |---|---|---|---|
-| CAP-1 | Gestão do fluxo de caixa | enunciado do desafio — Descritivo da Solução; confirmada pelo Operador em 2026-11-18 | confirmada |
-| CAP-1.1 | Registro de lançamentos de débito e crédito | enunciado do desafio — Requisitos de negócio; ADR-010 (POST /api/v1/lancamentos) | confirmada |
-| CAP-1.2 | Estorno de lançamentos | enunciado do desafio; ADR-010 (estorno é um novo lançamento, nunca edição) | confirmada |
-| CAP-1.3 | Consolidação diária do saldo | enunciado do desafio — Requisitos de negócio; ADR-010 (consumidor e projeção) | confirmada |
-| CAP-1.4 | Consulta de saldos (dia, anterior e acumulado) | enunciado do desafio; ADR-010 (GET /api/v1/consolidado/{data}) | confirmada |
-| CAP-2 | Gestão de acesso e segurança | enunciado do desafio — Segurança; ADR-010 (Cognito, WAF, Secrets Manager) | confirmada |
-| CAP-2.1 | Autenticação de pessoas | ADR-010 (authorization code + PKCE) | confirmada |
-| CAP-2.2 | Autenticação de integradores | ADR-010 (client credentials) | confirmada |
-| CAP-2.3 | Autorização por escopo | ADR-010 (JWT com scopes) | confirmada |
-| CAP-2.4 | Proteção de borda | ADR-010 (WAF com regras gerenciadas e rate limit por cliente) | confirmada |
-| CAP-2.5 | Gestão de segredos e criptografia | ADR-010 (Secrets Manager + KMS) | confirmada |
-| CAP-3 | Integração por eventos | ADR-010 (outbox + MSK) | confirmada |
-| CAP-3.1 | Publicação de eventos de lançamento | ADR-010 (outbox, acks=all) | confirmada |
-| CAP-3.2 | Consumo idempotente de eventos | ADR-010 (consumidor com evento_processado e DLT) | confirmada |
-| CAP-4 | Observabilidade e operação | enunciado do desafio — Monitoramento; ADR-010 (CloudWatch) | confirmada |
-| CAP-4.1 | Monitoramento e alarmes | ADR-010 (idade do outbox, lag do consumidor, DLT, 5xx, pools) | confirmada |
-| CAP-4.2 | Rastreabilidade de requisições | ADR-010 (requestId e traceId nos logs JSON) | confirmada |
+| CAP-1 | Vendas e recebimentos comerciais | contexto varejista do enunciado (originação de créditos no caixa); confirmado por J Henrique Costa | confirmada |
+| CAP-1.1 | Faturamento de vendas em loja e canais digitais | contexto varejista — sistemas PDV/ERP integradores de entrada | confirmada |
+| CAP-1.2 | Liquidação de recebíveis e meios de pagamento | contexto varejista — liquidação de adquirentes, Pix e vouchers no caixa | confirmada |
+| CAP-2 | Compras e desembolsos operacionais | contexto varejista do enunciado (originação de débitos no caixa); confirmado por J Henrique Costa | confirmada |
+| CAP-2.1 | Liquidação de fornecedores e obrigações operacionais | contexto varejista — contas a pagar e obrigações recorrentes | confirmada |
+| CAP-2.2 | Gestão de despesas operacionais de loja e sangrias | contexto varejista — saídas cotidianas da operação comercial | confirmada |
+| CAP-3 | Tesouraria e gestão de fluxo de caixa diário | enunciado do desafio — Descritivo da Solução e Requisitos de negócio | confirmada |
+| CAP-3.1 | Escrituração imutável de movimentos de caixa (débito e crédito) | enunciado do desafio — Serviço de controle de lançamentos; PRD RF-1 e RF-2 | confirmada |
+| CAP-3.2 | Retificação auditável de movimentos por estorno | PRD RF-3 e ADR-0004 (correção financeira sem edição do lançamento original) | confirmada |
+| CAP-3.3 | Apuração contínua da posição diária de caixa | enunciado do desafio — Serviço do consolidado diário; PRD RF-5 e ADR-0005 | confirmada |
+| CAP-3.4 | Visibilidade executiva e operacional de saldos (dia, abertura e acumulado) | enunciado do desafio — Relatório de saldo diário consolidado (RNF-2); PRD RF-6 | confirmada |
+| CAP-3.5 | Segregação patrimonial e alçadas operacionais por comerciante | PRD RF-1, RF-6 e RF-7 (isolamento de caixa por comerciante e perfis de operação vs consulta) | confirmada |
+| CAP-4 | Controladoria e governança financeira | contexto corporativo do comerciante e Arquitetura de Transição | confirmada |
+| CAP-4.1 | Conciliação diária de fechamento de caixa | Arquitetura de Transição (confronto entre livro-caixa, extratos e ERP legado) | confirmada |
+| CAP-4.2 | Auditoria e rastreabilidade histórica de movimentações | PRD RF-3, RF-4 e RF-9 (trilha imutável entre fato gerador, estorno e saldo apurado) | confirmada |

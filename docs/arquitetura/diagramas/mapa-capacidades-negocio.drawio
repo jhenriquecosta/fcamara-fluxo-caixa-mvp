@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="diag_Mapa de Capacidades L1-L2" name="Mapa de Capacidades L1-L2">
+    <mxGraphModel dx="1640" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1640" pageHeight="980" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v2" value="&lt;b&gt;Arquitetura de Negócio — Domínios Funcionais (L1), Capacidades (L2) e Cadeia de Valor do Comerciante&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:12px;color:#475569'&gt;Visão agnóstica à tecnologia: posicionamento do MVP de Fluxo de Caixa Diário no ecossistema financeiro varejista&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#F8FAFC;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=16;fontColor=#0F172A;align=left;spacingLeft=20;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1560" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="&lt;b&gt;Cadeia de Valor VS-1 — Ciclo Diário de Caixa do Comerciante&lt;/b&gt;" style="html=1;swimlane;startSize=32;horizontal=1;rounded=1;arcSize=6;fillColor=#EFF6FF;strokeColor=#93C5FD;fontFamily=Helvetica;fontSize=13;fontColor=#1E3A8A;align=left;spacingLeft=14;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="105" width="1560" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="&lt;b&gt;VS-1.1 · Originar Fato Financeiro&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px'&gt;Venda ou desembolso&lt;/font&gt;" style="html=1;rounded=1;arcSize=12;whiteSpace=wrap;fillColor=#E2E8F0;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#1E293B;align=center;" vertex="1" parent="v3">
+          <mxGeometry x="22" y="46" width="232" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="v5" value="&lt;b&gt;VS-1.2 · Escriturar Movimento&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px'&gt;Crédito / Débito único&lt;/font&gt;" style="html=1;rounded=1;arcSize=12;whiteSpace=wrap;fillColor=#1D4ED8;strokeColor=#1E40AF;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#FFFFFF;align=center;" vertex="1" parent="v3">
+          <mxGeometry x="278" y="46" width="232" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#64748B;strokeWidth=1.5;endArrow=blockThin;endFill=1;" edge="1" parent="v3" source="v4" target="v5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v7" value="&lt;b&gt;VS-1.3 · Retificar Divergência&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px'&gt;Estorno auditável&lt;/font&gt;" style="html=1;rounded=1;arcSize=12;whiteSpace=wrap;fillColor=#1D4ED8;strokeColor=#1E40AF;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#FFFFFF;align=center;" vertex="1" parent="v3">
+          <mxGeometry x="534" y="46" width="232" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#64748B;strokeWidth=1.5;endArrow=blockThin;endFill=1;" edge="1" parent="v3" source="v5" target="v7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v9" value="&lt;b&gt;VS-1.4 · Apurar Posição Diária&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px'&gt;Cálculo contínuo&lt;/font&gt;" style="html=1;rounded=1;arcSize=12;whiteSpace=wrap;fillColor=#0284C7;strokeColor=#0369A1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#FFFFFF;align=center;" vertex="1" parent="v3">
+          <mxGeometry x="790" y="46" width="232" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#64748B;strokeWidth=1.5;endArrow=blockThin;endFill=1;" edge="1" parent="v3" source="v7" target="v9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v11" value="&lt;b&gt;VS-1.5 · Consultar Posição&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px'&gt;Dia, abertura, acumulado&lt;/font&gt;" style="html=1;rounded=1;arcSize=12;whiteSpace=wrap;fillColor=#0284C7;strokeColor=#0369A1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#FFFFFF;align=center;" vertex="1" parent="v3">
+          <mxGeometry x="1046" y="46" width="232" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#64748B;strokeWidth=1.5;endArrow=blockThin;endFill=1;" edge="1" parent="v3" source="v9" target="v11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v13" value="&lt;b&gt;VS-1.6 · Conciliar Fechamento&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px'&gt;Conferência contábil&lt;/font&gt;" style="html=1;rounded=1;arcSize=12;whiteSpace=wrap;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#78350F;align=center;" vertex="1" parent="v3">
+          <mxGeometry x="1302" y="46" width="232" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#64748B;strokeWidth=1.5;endArrow=blockThin;endFill=1;" edge="1" parent="v3" source="v11" target="v13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v15" value="&lt;b&gt;CAP-1 · Vendas e Recebimentos&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;font-weight:normal'&gt;Domínio de Fronteira (Origem de Créditos)&lt;/font&gt;" style="html=1;swimlane;startSize=46;rounded=1;arcSize=6;fillColor=#F8FAFC;strokeColor=#94A3B8;dashed=1;dashPattern=6 4;fontFamily=Helvetica;fontSize=13;fontColor=#334155;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="310" height="490" as="geometry" />
+        </mxCell>
+        <mxCell id="v16" value="&lt;b&gt;CAP-1.1 · Faturamento de Vendas&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#475569'&gt;Vendas em loja física (PDV) e canais digitais que geram entradas financeiras.&lt;br&gt;&lt;i&gt;[Fora do MVP · Integrador via API]&lt;/i&gt;&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=12;fontColor=#1E293B;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v15">
+          <mxGeometry x="20" y="68" width="270" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="v17" value="&lt;b&gt;CAP-1.2 · Liquidação de Recebíveis&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#475569'&gt;Liquidação de cartões, Pix e vouchers convertidos em caixa efetivo.&lt;br&gt;&lt;i&gt;[Fora do MVP · Integrador via API]&lt;/i&gt;&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=12;fontColor=#1E293B;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v15">
+          <mxGeometry x="20" y="205" width="270" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="v18" value="&lt;b&gt;Unidade Dona:&lt;/b&gt; Operações Comerciais&lt;br&gt;&lt;b&gt;Integração com CAP-3:&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px'&gt;Emite lançamentos de &lt;b&gt;crédito&lt;/b&gt; com chave de idempotência&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#F1F5F9;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=11;fontColor=#334155;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v15">
+          <mxGeometry x="20" y="355" width="270" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="v19" value="&lt;b&gt;CAP-2 · Compras e Desembolsos&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;font-weight:normal'&gt;Domínio de Fronteira (Origem de Débitos)&lt;/font&gt;" style="html=1;swimlane;startSize=46;rounded=1;arcSize=6;fillColor=#F8FAFC;strokeColor=#94A3B8;dashed=1;dashPattern=6 4;fontFamily=Helvetica;fontSize=13;fontColor=#334155;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="370" y="260" width="310" height="490" as="geometry" />
+        </mxCell>
+        <mxCell id="v20" value="&lt;b&gt;CAP-2.1 · Liquidação de Fornecedores&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#475569'&gt;Pagamentos de mercadorias, serviços, tributos e obrigações.&lt;br&gt;&lt;i&gt;[Fora do MVP · Integrador via API]&lt;/i&gt;&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=12;fontColor=#1E293B;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v19">
+          <mxGeometry x="20" y="68" width="270" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="v21" value="&lt;b&gt;CAP-2.2 · Despesas de Loja e Sangrias&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#475569'&gt;Saídas operacionais cotidianas registradas pelo operador da unidade.&lt;br&gt;&lt;i&gt;[Fronteira / Operação Manual]&lt;/i&gt;&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=12;fontColor=#1E293B;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v19">
+          <mxGeometry x="20" y="205" width="270" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="v22" value="&lt;b&gt;Unidade Dona:&lt;/b&gt; Compras e Contas a Pagar&lt;br&gt;&lt;b&gt;Integração com CAP-3:&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px'&gt;Emite lançamentos de &lt;b&gt;débito&lt;/b&gt; com chave de idempotência&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#F1F5F9;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=11;fontColor=#334155;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v19">
+          <mxGeometry x="20" y="355" width="270" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="v23" value="&lt;b&gt;CAP-3 · Tesouraria e Gestão de Fluxo de Caixa Diário&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;font-weight:normal'&gt;DOMÍNIO CENTRAL (CORE DOMAIN) — Escopo Principal Realizado pelo MVP&lt;/font&gt;" style="html=1;swimlane;startSize=46;rounded=1;arcSize=6;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=2.5;fontFamily=Helvetica;fontSize=13;fontColor=#1E3A8A;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="700" y="260" width="560" height="490" as="geometry" />
+        </mxCell>
+        <mxCell id="v24" value="&lt;b&gt;Escrituração (disponibilidade crítica)&lt;/b&gt;" style="html=1;rounded=1;arcSize=10;whiteSpace=wrap;fillColor=#DBEAFE;strokeColor=#3B82F6;fontFamily=Helvetica;fontSize=11;fontColor=#1E3A8A;" vertex="1" parent="v23">
+          <mxGeometry x="20" y="62" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="v25" value="&lt;b&gt;Posição Diária (escala 50 req/s)&lt;/b&gt;" style="html=1;rounded=1;arcSize=10;whiteSpace=wrap;fillColor=#E0F2FE;strokeColor=#0284C7;fontFamily=Helvetica;fontSize=11;fontColor=#0C4A6E;" vertex="1" parent="v23">
+          <mxGeometry x="290" y="62" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="v26" value="&lt;b&gt;CAP-3.1 · Escrituração Imutável de Movimentos&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#1E293B'&gt;Registra créditos e débitos uma única vez no dia oficial (America/Sao_Paulo).&lt;br&gt;&lt;b&gt;Serviço de Lançamentos&lt;/b&gt;&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v23">
+          <mxGeometry x="20" y="108" width="250" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="v27" value="&lt;b&gt;CAP-3.2 · Retificação Auditável por Estorno&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#1E293B'&gt;Anula lançamento indevido via contra-lançamento oposto sem editar o original.&lt;br&gt;&lt;b&gt;Serviço de Lançamentos&lt;/b&gt;&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v23">
+          <mxGeometry x="20" y="250" width="250" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="v28" value="&lt;b&gt;CAP-3.3 · Apuração Contínua da Posição Diária&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#1E293B'&gt;Deriva assincronamente saldo do dia e acumulado, propagando chegadas tardias.&lt;br&gt;&lt;b&gt;Serviço de Consolidado&lt;/b&gt;&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#0284C7;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v23">
+          <mxGeometry x="290" y="108" width="250" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="v29" value="&lt;b&gt;CAP-3.4 · Visibilidade Executiva de Saldos&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#1E293B'&gt;Expõe saldoAnterior, saldoDia e saldoAcumulado em leitura O(1) sob pico.&lt;br&gt;&lt;b&gt;Serviço de Consolidado&lt;/b&gt;&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#0284C7;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v23">
+          <mxGeometry x="290" y="250" width="250" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="v30" value="&lt;b&gt;CAP-3.5 · Segregação Patrimonial e Alçadas Operacionais por Comerciante&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#1E293B'&gt;Isolamento estrito do livro-caixa por comerciante e separação entre alçada de operação (escriturar/estornar) e alçada de consulta — transversal aos dois serviços · &lt;b&gt;Unidade Dona:&lt;/b&gt; Tesouraria e Operações de Caixa&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=14;spacingRight=12;" vertex="1" parent="v23">
+          <mxGeometry x="20" y="392" width="520" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="v31" value="&lt;b&gt;CAP-4 · Controladoria e Governança&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:11px;font-weight:normal'&gt;Consumidor e Governança Financeira&lt;/font&gt;" style="html=1;swimlane;startSize=46;rounded=1;arcSize=6;fillColor=#FFFBEB;strokeColor=#D97706;fontFamily=Helvetica;fontSize=13;fontColor=#92400E;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="1280" y="260" width="320" height="490" as="geometry" />
+        </mxCell>
+        <mxCell id="v32" value="&lt;b&gt;CAP-4.1 · Conciliação Diária de Fechamento&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#475569'&gt;Confronta posição consolidada com extratos bancários, adquirentes e ERP legado.&lt;br&gt;&lt;i&gt;[Fronteira / Arquitetura de Transição]&lt;/i&gt;&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#F59E0B;dashed=1;fontFamily=Helvetica;fontSize=12;fontColor=#1E293B;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v31">
+          <mxGeometry x="20" y="68" width="280" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="v33" value="&lt;b&gt;CAP-4.2 · Auditoria e Rastreabilidade Histórica&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#1E293B'&gt;Trilha imutável entre cada lançamento original, contra-lançamento de estorno e reflexo no saldo.&lt;br&gt;&lt;b&gt;[Atendida no MVP]&lt;/b&gt;&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v31">
+          <mxGeometry x="20" y="225" width="280" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="v34" value="&lt;b&gt;Unidade Dona:&lt;/b&gt; Controladoria Financeira&lt;br&gt;&lt;font style='font-size:11px'&gt;Consome o Consolidado Diário e a trilha de auditoria sem onerar a escrituração&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#FCD34D;fontFamily=Helvetica;fontSize=11;fontColor=#78350F;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v31">
+          <mxGeometry x="20" y="380" width="280" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="v35" value="&lt;b&gt;Camada de Realização — Habilitadores Técnicos de Plataforma (Sustentam RNFs, mas NÃO são Capacidades de Negócio)&lt;/b&gt;" style="html=1;swimlane;startSize=34;rounded=1;arcSize=6;fillColor=#F1F5F9;strokeColor=#64748B;dashed=1;dashPattern=4 4;fontFamily=Helvetica;fontSize=13;fontColor=#334155;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="775" width="1560" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="v36" value="&lt;b&gt;Identidade Federada e Autorização&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#475569'&gt;Amazon Cognito (OIDC PKCE + Client Credentials), validação JWKS e escopos por rota (sustenta CAP-3.5)&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#94A3B8;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v35">
+          <mxGeometry x="22" y="50" width="364" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="v37" value="&lt;b&gt;Desacoplamento por Eventos&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#475569'&gt;Transactional Outbox + Amazon MSK / Kafka KRaft + Consumidor idempotente com DLT (isola CAP-3.1/3.2 de CAP-3.3/3.4)&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#94A3B8;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v35">
+          <mxGeometry x="406" y="50" width="364" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="v38" value="&lt;b&gt;Proteção de Borda e Segredos&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#475569'&gt;Route 53, ALB + AWS WAF (rate limit), TLS obrigatório, Secrets Manager e KMS (protege todas as APIs)&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#94A3B8;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v35">
+          <mxGeometry x="790" y="50" width="364" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="v39" value="&lt;b&gt;Observabilidade e Operação&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style='font-size:11px;color:#475569'&gt;OpenTelemetry, Logs JSON correlacionados e alarmes de Outbox Age, Lag e DLT no CloudWatch (sustenta CAP-4.2 e SLOs)&lt;/font&gt;" style="html=1;rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#94A3B8;fontFamily=Helvetica;fontSize=12;fontColor=#0F172A;align=left;spacingLeft=12;spacingRight=10;" vertex="1" parent="v35">
+          <mxGeometry x="1174" y="50" width="364" height="105" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

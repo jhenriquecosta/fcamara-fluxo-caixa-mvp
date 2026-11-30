@@ -6,7 +6,8 @@ Como as skills do Ultron devem consumir a documentação de domínio deste repos
 
 - **`CONTEXT.md`** na raiz do repositório, ou
 - **`CONTEXT-MAP.md`** na raiz se existir — ele aponta para um `CONTEXT.md` por contexto delimitado. Leia cada um relevante para o tema.
-- **`docs/ultron/agents/adr/`** — leia os ADRs que tocam a área em que você vai trabalhar. Em repositórios multi-contexto, verifique também `src/<contexto>/docs/ultron/adr/` para decisões do contexto.
+- **`docs/negocio/README.md`** — domínios funcionais, capacidades L1/L2, cadeia de valor e conceitos centrais da linguagem ubíqua.
+- **`docs/arquitetura/adr/`** — leia os ADRs que tocam a área em que você vai trabalhar. Em repositórios multi-contexto, verifique também `src/<contexto>/docs/arquitetura/adr/` para decisões do contexto.
 
 Se algum desses arquivos não existir, **siga em silêncio**. Não aponte a ausência; não sugira criá-los de antemão. `ultron-glossary` e `ultron-ddd` os criam preguiçosamente quando termos ou decisões de fato forem resolvidos.
 
@@ -16,10 +17,10 @@ Repositório de contexto único (a maioria):
 
 ```
 /
-├── CONTEXT.md
-├── docs/ultron/agents/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
+├── docs/negocio/README.md
+├── docs/arquitetura/adr/
+│   ├── 0001-dois-servicos-outbox-projecao.md
+│   └── 0002-kafka-kraft-barramento.md
 └── src/
 ```
 
@@ -28,7 +29,7 @@ Repositório multi-contexto (presença de `CONTEXT-MAP.md` na raiz) — tipicame
 ```
 /
 ├── CONTEXT-MAP.md
-├── docs/ultron/agents/adr/               ← decisões do sistema inteiro
+├── docs/arquitetura/adr/                 ← decisões do sistema inteiro
 └── src/
     ├── Ordering/
     │   ├── CONTEXT.md

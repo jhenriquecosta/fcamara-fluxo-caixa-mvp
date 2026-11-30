@@ -28,4 +28,4 @@ Igual à do WebAPI, mais `MessageBroker:Kafka:BootstrapServers` (tópicos, DLT e
 
 ## Decisões
 
-- [ADR-0001](../../docs/ultron/agents/adr/0001-dois-servicos-outbox-projecao.md) e [ADR-0005](../../docs/ultron/agents/adr/0005-projecao-consolidado.md).
+- [ADR-0001](../../docs/arquitetura/adr/0001-dois-servicos-outbox-projecao.md) e [ADR-0005](../../docs/arquitetura/adr/0005-projecao-consolidado.md).
